@@ -26,6 +26,16 @@ You need Node.js 26 and a local copy of walkscape-tools-server with its game dat
 4. Make sure that the output shows `ok: 760` and `bad: 0`. Other numbers are possible if the game data changed.
 5. Open `prototype/job-board-items.html` in a browser.
 
+## Build the data
+
+`npm run build:data` reads the tools API and writes `out/data.json`, which has all that the page needs. The file is game data, so do not commit it. The page itself is not made yet.
+
+1. Start the API: run `npm run serve` in walkscape-tools-server. It must have the new job board fields, which are on its `dev` branch.
+2. Copy `.env_template` to `.env` and fill in the values.
+3. Run `npm ci`, then `npm run build:data`.
+
+If the data has a gap, for example a job with an unknown item, the command stops with an error and writes no file.
+
 ## Development
 
 Run `npm ci` first.
@@ -36,5 +46,6 @@ Run `npm ci` first.
 | `npm run lint` | Runs ESLint |
 | `npm test` | Runs the unit tests |
 | `npm run build` | Compiles `src/` to `dist/` |
+| `npm run contract:check` | Checks that the tools API has the fields that the tool reads. It needs a running API |
 
-CI runs all four on each pull request. They do not include the prototype.
+CI runs the first four on each pull request. They do not include the prototype.
