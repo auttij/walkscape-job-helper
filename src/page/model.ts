@@ -8,7 +8,7 @@ import {
   QUALITIES,
 } from "../core/index.js";
 import type { Offer, Quality } from "../core/index.js";
-import type { PageData } from "../data/pageData.js";
+import type { JobCheck, PageData } from "../data/pageData.js";
 import { itemType } from "./groups.js";
 import type { ItemType } from "./groups.js";
 
@@ -60,6 +60,8 @@ export interface ItemView {
 export interface PageModel {
   version: string;
   builtAt: string;
+  /** Null if the check was not done. */
+  jobCheck: JobCheck | null;
   factions: FactionView[];
   jobs: JobView[];
   /** Skills that give an item. */
@@ -143,6 +145,7 @@ export const makeModel = (data: PageData): PageModel => {
   return {
     version: data.version,
     builtAt: data.builtAt,
+    jobCheck: data.jobCheck,
     factions,
     jobs: boards.flatMap((board) => board.jobs),
     skills: [...new Set(items.flatMap((item) => item.skills))].sort((a, b) => a.localeCompare(b)),

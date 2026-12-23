@@ -69,6 +69,24 @@ test("works from an empty folder with no network", async ({ page, folder, reques
   expect(requests.filter((url) => !url.startsWith("data:"))).toEqual([page.url()]);
 });
 
+test("says if the live jobs match", async ({ page, folder }) => {
+  const note = page.locator("#job-check");
+  await expect(note).toHaveText("Checked on 2000-01-02: the amounts match all 12 live jobs of that week.");
+  await expect(note).not.toHaveClass("warn");
+
+  const shell = await readFile("dist/page/shell.html", "utf8");
+  const data = makePageData();
+  const show = async (jobCheck: typeof data.jobCheck) => {
+    await writeFile(path.join(folder, "job-helper.html"), renderPage(shell, { ...data, jobCheck }));
+    await page.reload();
+  };
+  await show({ ...data.jobCheck!, mismatches: 3 });
+  await expect(note).toContainText("3 of 15 live jobs had other amounts");
+  await expect(note).toHaveClass("warn");
+  await show(null);
+  await expect(note).toHaveText("The amounts were not checked against live jobs.");
+});
+
 test("shows names as text", async ({ page }) => {
   await expect(page.getByText("Lamp <img src=x onerror=alert(1)>")).toBeVisible();
   await expect(page.locator('img[src="x"]')).toHaveCount(0);

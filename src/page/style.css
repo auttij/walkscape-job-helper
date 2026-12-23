@@ -47,6 +47,10 @@ header p {
   max-width: 66ch;
   color: #f3e2d3;
 }
+header .warn {
+  color: var(--pin);
+  font-weight: 700;
+}
 .ctl {
   display: flex;
   flex-wrap: wrap;
@@ -223,7 +227,8 @@ select {
   margin: 10px 0 0;
   font-size: 14px;
 }
-#version {
+#version,
+#job-check {
   font-size: 14px;
 }
 .btn {
