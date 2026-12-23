@@ -27,7 +27,7 @@ body {
   overflow-x: clip;
 }
 .in {
-  max-width: 1240px;
+  max-width: 1320px;
   margin: auto;
   padding-inline: max(16px, 3vw);
 }
@@ -277,22 +277,13 @@ button.b.alt {
   color: var(--k);
   font-weight: 700;
 }
-.a[class*=" k"],
-.main > tbody > .r > td[class*=k],
-.det td[class*=k] {
+.amounts td[class],
+.det td[class] {
   background: var(--t);
 }
-.own .a {
-  max-width: none;
-  padding: 2px 8px;
-}
-.own .a .m,
-.det td[class*=k] .st {
+.amounts .m,
+.det td[class] .st {
   color: inherit;
-}
-.own .main > tbody > .r > td:not(:first-child) {
-  padding: 6px 0;
-  border-left: 4px solid var(--bg);
 }
 #key .m {
   background: var(--t);
@@ -407,11 +398,59 @@ h3 span {
   color: var(--soft);
   font-weight: 500;
 }
-table {
+.items {
+  --tile: 500px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile)), 1fr));
+  /* An open item takes a full row. The next items fill the row above it. */
+  grid-auto-flow: row dense;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.items.narrow {
+  --tile: 330px;
+}
+.r {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px;
+  background: var(--open);
+  border-radius: 6px;
+}
+.r.open {
+  outline: 3px solid var(--pin);
+}
+.r .it {
+  flex: 1 1 150px;
+}
+.amounts {
+  max-width: 100%;
+  margin-left: auto;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+.amounts td,
+.amounts th {
+  padding: 1px 6px;
+  border: 0;
+  text-align: right;
+}
+.amounts td {
+  font-weight: 700;
+}
+.amounts tbody th {
+  padding-left: 0;
+  text-align: left;
+}
+.det table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
 }
+
 th {
   text-align: start;
   font-size: 13px;
@@ -425,16 +464,6 @@ td {
   vertical-align: top;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-}
-.main > thead th:first-child {
-  width: 28%;
-}
-.main.compact > thead th:first-child {
-  width: 60%;
-}
-.main > tbody > .r > td:first-child,
-.main > thead th:first-child {
-  padding-left: 0;
 }
 .it {
   all: unset;
@@ -472,19 +501,6 @@ td {
   line-height: 1.35;
   display: block;
 }
-.a {
-  display: flex;
-  gap: 6px;
-  justify-content: space-between;
-  max-width: 190px;
-  white-space: nowrap;
-}
-.a b {
-  font-weight: 700;
-}
-.compact .a b {
-  margin-left: auto;
-}
 .q {
   white-space: nowrap;
 }
@@ -515,10 +531,16 @@ td {
 .fine {
   --c:var(--pin);
 }
-.det > td {
-  background: var(--open);
+.det {
+  grid-column: 1 / -1;
   padding: 12px;
-  border-top: 0;
+  background: var(--open);
+  border-radius: 6px;
+  outline: 3px solid var(--pin);
+}
+.det > strong {
+  display: block;
+  margin: 0 8px 6px;
 }
 .from {
   margin: 0 0 6px;
@@ -531,9 +553,6 @@ td {
 }
 .scroll {
   overflow-x: auto;
-}
-.det table {
-  table-layout: auto;
 }
 .det table:has(th:nth-child(7)) {
   min-width: 600px;
@@ -577,55 +596,7 @@ footer p {
 .how li {
   margin-block: 6px;
 }
-@media (max-width: 1240px) {
-  .main,
-  .main > tbody {
-    display: block;
-  }
-  .main > thead {
-    display: none;
-  }
-  .main > tbody > .r {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
-    padding-block: 8px;
-  }
-  .main > tbody > .r > td {
-    border: 0;
-    padding: 4px 14px 4px 0;
-  }
-  .main > tbody > .r > td:first-child {
-    grid-column: 1/-1;
-  }
-  .main > tbody > .r > td:not(:first-child)::before {
-    content: attr(data-l);
-    display: block;
-    color: var(--soft);
-    font-size: 13px;
-  }
-  .own .main > tbody > .r {
-    row-gap: 4px;
-  }
-  .own .main > tbody > .r > td:not(:first-child)::before {
-    padding-inline: 8px;
-    color: inherit;
-  }
-  .main > tbody > .r > .x {
-    visibility: hidden;
-  }
-  .main > tbody > .det,
-  .main > tbody > .det > td {
-    display: block;
-  }
-}
 @media (max-width: 880px) {
-  .main > tbody > .r {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .main > tbody > .r > .x {
-    display: none;
-  }
   #jobs-table .f {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -638,21 +609,6 @@ footer p {
   }
   .br label {
     grid-column: 1/-1;
-  }
-}
-@media (max-width: 1240px) {
-  .main.compact > tbody > .r {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: center;
-  }
-  .main.compact > tbody > .r > td:first-child {
-    grid-column: auto;
-  }
-  .main.compact > tbody > .r > td:last-child {
-    padding-right: 0;
-  }
-  .main.compact > tbody > .r > td:not(:first-child)::before {
-    content: none;
   }
 }
 @media (max-width: 480px) {

@@ -4,7 +4,7 @@ import type { PageData } from "../data/pageData.js";
 import { byId, h } from "./dom.js";
 import { jobCheckText, weekText } from "./format.js";
 import { groupRows } from "./groups.js";
-import { itemTable, statusMark } from "./itemTable.js";
+import { itemList, statusMark } from "./itemTable.js";
 import type { AmountColumn, ItemRow } from "./itemTable.js";
 import { makeJobsPanel } from "./jobsPanel.js";
 import { isJobShown, isWeekCurrent, makeModel } from "./model.js";
@@ -95,7 +95,7 @@ const drawResults = (rows: ItemRow[], difficulties: number[], comparison: Compar
       if (!group.oneLink) link(partId, part.name, part.rows.length);
       return [
         h("h3", { id: partId }, `${part.name} `, h("span", {}, String(part.rows.length))),
-        itemTable(part.rows, `${group.name}/${part.name}`, options),
+        itemList(part.rows, `${group.name}/${part.name}`, options),
       ];
     });
     return h("section", { id }, h("h2", {}, group.name), ...parts);

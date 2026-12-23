@@ -37,7 +37,7 @@ const test = base.extend<{ folder: string; requests: string[]; errors: string[] 
 
 const job = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const board = (page: Page, name: string) => page.getByRole("checkbox", { name });
-const item = (page: Page, name: string) => page.locator("tr.r").filter({ hasText: name }).first();
+const item = (page: Page, name: string) => page.locator("li.r").filter({ hasText: name }).first();
 const count = (page: Page) => page.locator("#count");
 
 const importExport = async (page: Page, value: unknown = EXPORT) => {
@@ -95,7 +95,7 @@ test("groups by type and by skill", async ({ page }) => {
   await page.getByLabel("Group by").selectOption("skill");
   await expect(page.getByRole("heading", { level: 2, name: "Digging" })).toBeVisible();
   await expect(item(page, "Moon pebble")).toBeVisible();
-  await expect(page.locator("tr.r").filter({ hasText: "Moon pebble" })).toHaveCount(2);
+  await expect(page.locator("li.r").filter({ hasText: "Moon pebble" })).toHaveCount(2);
   await expectSameAfterReload(page);
 });
 
@@ -116,7 +116,7 @@ test("filters by name and fine", async ({ page }) => {
   await page.getByLabel("Search").fill("PEBBLE");
   await expect(count(page)).toHaveText("1 of 4 items");
   await page.getByLabel("Fine items").selectOption("only");
-  await expect(item(page, "Moon pebble").locator("[data-l=Easy]")).toHaveText("Fine5");
+  await expect(item(page, "Moon pebble").locator("tr", { hasText: "Fine" }).locator("[data-l=Easy]")).toHaveText("5");
   await expectSameAfterReload(page);
   await page.getByLabel("Search").fill("nothing");
   await expect(count(page)).toHaveText("No items match. Clear the search or a filter.");
@@ -244,9 +244,9 @@ test("shows this week's jobs", async ({ page }) => {
   await page.getByRole("radio", { name: "This week's jobs" }).check();
   await expect(count(page)).toHaveText("2 of 2 items");
   await expect(page.locator("#week")).toHaveText(/^New jobs on 2999-01-0/);
-  await expect(item(page, "Moon pebble").locator("[data-l=Medium]")).toHaveText("30");
-  await expect(item(page, "Moon pebble").locator("[data-l=Easy]")).toHaveText("Fine5");
-  await expect(item(page, "Moon pebble").locator("[data-l=Hard]")).toBeEmpty();
+  await expect(item(page, "Moon pebble").locator("[data-l=Medium]")).toHaveText(["30", ""]);
+  await expect(item(page, "Moon pebble").locator("tr", { hasText: "Fine" }).locator("[data-l=Easy]")).toHaveText("5");
+  await expect(item(page, "Moon pebble").locator("[data-l=Hard]")).toHaveCount(0);
   await expectSameAfterReload(page);
   await expect(page.getByRole("radio", { name: "This week's jobs" })).toBeChecked();
 
@@ -290,12 +290,11 @@ test("has a compact layout, by default on a narrow screen only", async ({ page }
   await expect(layout).toHaveValue("split");
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(layout).toHaveValue("compact");
-  await expect(item(page, "Moon pebble").locator("td")).toHaveCount(2);
-  await expect(item(page, "Moon pebble").locator(".a")).toHaveText(["Normal10 to 40", "Fine5 to 20"]);
+  await expect(item(page, "Moon pebble").locator(".amounts tr")).toHaveText(["Normal10 to 40", "Fine5 to 20"]);
 
   // A choice counts for each width.
   await layout.selectOption("split");
-  await expect(item(page, "Moon pebble").locator("[data-l=Easy]")).toBeVisible();
+  await expect(item(page, "Moon pebble").locator("[data-l=Easy]").first()).toBeVisible();
   await expectSameAfterReload(page);
   await layout.selectOption("compact");
   await page.setViewportSize({ width: 1400, height: 800 });
