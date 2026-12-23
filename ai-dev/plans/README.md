@@ -30,5 +30,7 @@ Tools-server tickets 13 (`/job_boards`) and 14 (`/rewards`) are in `walkscape-to
 - **Plain TypeScript, no UI framework.** The page is small.
 - **No database.** The player's items, reputation and filters stay in the browser.
 - **Hosting design:** the same as walkscape-map (its `ai-dev/adr/0001-data-delivery.md`). One Node process checks `GET /version`, builds, and swaps the files. Browsers get only static files.
+- **One branch and one environment.** The repo has only `main`, and the hosted service has only production. There is no dev branch and no dev deploy.
+- **Separate tool.** It is not part of Walkscape Gear, and its code is not made for use there.
 - **Copy code from the map** (API client, sync). A shared package can come later, when both versions are stable.
 - **The amount rule lives here, not in the API.** It is worked out from live jobs, not taken from the game's code, so ticket 05 checks it.

@@ -1,5 +1,5 @@
 // The calculation module: pure functions with no UI, network or file access,
-// so that other tools can use it.
+// so that the build script and the page can share it.
 export * from "./names.js";
 export * from "./offers.js";
 export * from "./player.js";
