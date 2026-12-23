@@ -211,10 +211,3 @@ export const toggleJobs = (selection: Selection, jobs: JobView[]): void => {
     else selection.offJobs.delete(key);
   }
 };
-
-/** Names of the boards that have only bonus jobs in the easy column. */
-export const bonusOnlyBoards = ({ items }: Pick<PageModel, "items">): string[] => {
-  const easy = items.flatMap(({ offers }) => offers.filter((offer) => offer.column === 0));
-  const normal = new Set(easy.filter(({ bonus }) => !bonus).map(({ board }) => board));
-  return [...new Set(easy.filter(({ board }) => !normal.has(board)).map(({ boardName }) => boardName))];
-};

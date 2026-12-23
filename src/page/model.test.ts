@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makePageData } from "../testing/pageData.js";
-import { bonusOnlyBoards, isJobShown, isWeekCurrent, levelOf, makeModel, toggleJobs } from "./model.js";
+import { isJobShown, isWeekCurrent, levelOf, makeModel, toggleJobs } from "./model.js";
 import type { Selection } from "./model.js";
 
 const model = makeModel(makePageData());
@@ -31,10 +31,6 @@ describe("makeModel", () => {
       ["Crater", 0, "common", 2],
       ["Crater", 0, "uncommon", 1],
     ]);
-  });
-
-  it("finds the boards that have only bonus jobs in the easy column", () => {
-    expect(bonusOnlyBoards(model)).toEqual(["Flare"]);
   });
 });
 

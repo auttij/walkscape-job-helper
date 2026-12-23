@@ -7,7 +7,7 @@ import { groupRows } from "./groups.js";
 import { itemTable, statusMark } from "./itemTable.js";
 import type { AmountColumn, ItemRow } from "./itemTable.js";
 import { makeJobsPanel } from "./jobsPanel.js";
-import { bonusOnlyBoards, isJobShown, isWeekCurrent, makeModel } from "./model.js";
+import { isJobShown, isWeekCurrent, makeModel } from "./model.js";
 import * as saved from "./saved.js";
 import { STATUSES, statusIndex, statusTexts } from "./status.js";
 import type { Comparison } from "./status.js";
@@ -261,14 +261,11 @@ const setUpResults = () => {
 
 const showFacts = () => {
   byId("version", HTMLElement).textContent =
-    `Game data version ${model.version}. Page made on ${model.builtAt.slice(0, 10)}.`;
+    `Updated on ${model.builtAt.slice(0, 10)}. Game data version ${model.version}.`;
   const jobCheck = byId("job-check", HTMLElement);
-  jobCheck.textContent = jobCheckText(model.jobCheck);
-  jobCheck.classList.toggle("warn", Boolean(model.jobCheck?.mismatches));
-  const boards = bonusOnlyBoards(model);
-  const bonusOnly = byId("bonus-only", HTMLElement);
-  bonusOnly.hidden = !boards.length;
-  bonusOnly.textContent = `Boards with only bonus jobs in the Easy column: ${boards.join(", ")}.`;
+  const warning = jobCheckText(model.jobCheck);
+  jobCheck.textContent = warning;
+  jobCheck.hidden = warning === null;
 };
 
 setUpFilters();

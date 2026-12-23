@@ -65,14 +65,13 @@ const expectSameAfterReload = async (page: Page) => {
 test("works from an empty folder with no network", async ({ page, folder, requests }) => {
   expect(await readdir(folder)).toEqual(["job-helper.html"]);
   await expect(count(page)).toHaveText("4 of 4 items");
-  await expect(page.locator("#version")).toHaveText("Game data version test-1. Page made on 2000-01-02.");
+  await expect(page.locator("#version")).toHaveText("Updated on 2000-01-02. Game data version test-1.");
   expect(requests.filter((url) => !url.startsWith("data:"))).toEqual([page.url()]);
 });
 
-test("says if the live jobs match", async ({ page, folder }) => {
+test("warns if the live jobs differ", async ({ page, folder }) => {
   const note = page.locator("#job-check");
-  await expect(note).toHaveText("Checked on 2000-01-02: the amounts match all 12 live jobs of that week.");
-  await expect(note).not.toHaveClass("warn");
+  await expect(note).toBeHidden();
 
   const shell = await readFile("dist/page/shell.html", "utf8");
   const data = makePageData();
@@ -81,10 +80,9 @@ test("says if the live jobs match", async ({ page, folder }) => {
     await page.reload();
   };
   await show({ ...data.jobCheck!, mismatches: 3 });
-  await expect(note).toContainText("3 of 15 live jobs had other amounts");
-  await expect(note).toHaveClass("warn");
+  await expect(note).toContainText("can be out of date");
   await show(null);
-  await expect(note).toHaveText("The amounts were not checked against live jobs.");
+  await expect(note).toBeHidden();
 });
 
 test("shows names as text", async ({ page }) => {
@@ -245,7 +243,7 @@ test("uses the defaults if the saved values are broken", async ({ page }) => {
 test("shows this week's jobs", async ({ page }) => {
   await page.getByRole("radio", { name: "This week's jobs" }).check();
   await expect(count(page)).toHaveText("2 of 2 items");
-  await expect(page.locator("#week")).toHaveText("This week ends on 2999-01-03 00:00 UTC.");
+  await expect(page.locator("#week")).toHaveText(/^New jobs on 2999-01-0/);
   await expect(item(page, "Moon pebble").locator("[data-l=Medium]")).toHaveText("30");
   await expect(item(page, "Moon pebble").locator("[data-l=Easy]")).toHaveText("Fine5");
   await expect(item(page, "Moon pebble").locator("[data-l=Hard]")).toBeEmpty();
@@ -270,9 +268,9 @@ test("does not show the jobs of a week that ended", async ({ page, folder }) => 
     await expect(count(page)).toHaveText("4 of 4 items");
   };
   await show({ ...data.week!, endsAt: "2000-01-03T00:00:00.000Z" });
-  await expect(page.locator("#week")).toContainText("ended on 2000-01-03 00:00 UTC");
+  await expect(page.locator("#week")).toHaveText("The jobs of the new week are not here yet.");
   await show(null);
-  await expect(page.locator("#week")).toHaveText("This page was made without the jobs of a week.");
+  await expect(page.locator("#week")).toHaveText("This week's jobs are not available right now.");
 });
 
 test("has a compact layout, by default on a narrow screen only", async ({ page }) => {

@@ -4,16 +4,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="__PAGE_POLICY__">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Job board items</title>
+<title>WalkScape Job Board Helper</title>
 <style>__PAGE_STYLE__</style>
 </head>
 <body>
 <header>
   <div class="in">
-    <h1>Job board items</h1>
-    <p>Every item that a WalkScape job board can ask for, with the possible amounts for each difficulty. Select an item for the exact amounts on each board.</p>
-    <p id="version"></p>
-    <p id="job-check"></p>
+    <h1>Job Board Helper</h1>
+    <p>See what the WalkScape job boards can ask for, and how many you need. Select an item for the jobs on each board.</p>
+    <p id="job-check" class="warn" hidden></p>
     <div class="ctl">
       <label>Search<input type="search" id="search" placeholder="Item name"></label>
       <label>Group by<select id="group-by">
@@ -42,7 +41,7 @@
     </details>
     <details id="exp" class="pan">
       <summary id="export-title">Compare with my items</summary>
-      <p>Paste your in-game export here. It stays in this browser and is not sent anywhere. It also sets your faction reputation. Inventory and bank count, equipped gear does not.</p>
+      <p>Paste your in-game export here to see which jobs you can do. It also sets your faction reputation. Your items stay in this browser and are not sent anywhere. Equipped gear does not count.</p>
       <textarea id="export-text" aria-label="Game export" spellcheck="false" autocomplete="off" placeholder='{"name": ...'></textarea>
       <div class="btn">
         <button class="b" id="load" type="button">Compare</button>
@@ -64,31 +63,21 @@
   <p id="key" class="mine" hidden></p>
   <div id="out"></div>
   <section class="how">
-    <h2>How to read the amounts</h2>
+    <h2>Good to know</h2>
     <ul>
-      <li>Boards and difficulties: yellow jobs are shown. Select a job to turn it on or off, or select a difficulty name to change the full column. The checkbox turns a full board on or off and keeps its difficulty choices. A job with a level, such as "Level 3", is locked until your faction level is high enough.</li>
-      <li>Your export sets the reputation. You can change the reputation or the level to see what a different level gives.</li>
-      <li>"All possible jobs" has every job that the boards can have. "This week's jobs" has only the real jobs of this week, with their real amounts. The filters work on both.</li>
-      <li>The compact layout has one amount for all difficulties that are turned on. Open an item to see each job. A narrow screen starts with this layout.</li>
-      <li>An empty cell means that no job of that difficulty asks for the item.</li>
-      <li>Two amounts, such as "43 or 108", come from different boards, or from normal and bonus easy jobs. Three or more show as a range.</li>
-      <li>Crafted gear: the job picks one quality, and the amount is for that quality. You can hand in a higher quality instead, usually in a smaller amount. Open the item to see these.</li>
-      <li>Looted gear always has its own fixed quality, so only the amount changes.</li>
-      <li>Fine means that the job asks for the fine version of the item.</li>
-      <li>With your export, each colour and mark shows how many times you can do the job with the items you have. The items are not reserved, so two jobs can count the same items.</li>
-      <li>For crafted gear, higher qualities up to perfect also count, but one job is not filled with a mix of qualities. Eternal does not count, because no job in the live data accepts it. Fine and normal items count separately.</li>
-      <li>Skill groups: an item that you make is in the group of its recipe skill. An item that you gather is in the group of each skill that is a good source: at least 25 % of the best yield per step, or three or more activities. Yields are for base stats.</li>
-      <li>Loot gear has its own groups, by chest or activity. Open an item to see all its recipes, activities and chests. Shops are not listed.</li>
-    </ul>
-    <h3>Where the amounts come from</h3>
-    <ul>
-      <li>The game data has no amounts. It has a value for each item and a target value for each difficulty. The amount is the job value divided by the item value, rounded, and at least 1.</li>
-      <li>The job value is the target value, plus the value of the guaranteed reputation reward, plus a bonus value for a bonus job.</li>
-      <li>This rule was worked out from real jobs. It gave the correct amount for all 760 jobs in the five weeks from 2026-11-23 to 2026-12-27.</li>
-      <li id="bonus-only"></li>
+      <li><b>43 or 108:</b> the amount depends on the board, or on a normal or bonus job. Three or more amounts show as a range, such as "3 to 10".</li>
+      <li><b>Crafted gear:</b> a job asks for one quality. You can hand in a higher quality instead, usually fewer of them. Open the item to see how many.</li>
+      <li><b>Fine:</b> the job asks for the fine version. Normal items do not count for it.</li>
+      <li><b>Locked jobs:</b> set your reputation or level under "Boards and difficulties" to hide the jobs that you cannot get yet.</li>
+      <li><b>Compare with my items:</b> each job is checked on its own, so two jobs can count the same items.</li>
+      <li><b>Source skill:</b> gathered items are listed under the skills that are a good way to get them. Items sold in shops are not marked.</li>
     </ul>
   </section>
 </main>
+<footer class="in">
+  <p>This is an unofficial fan tool. The game data and icons belong to the developers of WalkScape.</p>
+  <p id="version"></p>
+</footer>
 <script type="application/json" id="data">__PAGE_DATA__</script>
 <script>__PAGE_SCRIPT__</script>
 </body>
