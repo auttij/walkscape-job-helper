@@ -29,6 +29,13 @@ Search with `detailed=true` returns full rows, so few calls are needed (counts f
 
 One activity has no related skill, so no search finds it. Compare the search results with the list and get missing rows by id.
 
+## Good to know
+
+- **Local API:** run `npm run serve` in walkscape-tools-server on `dev`. With `NODE_ENV=development` it does not check the API key. The hosted API does not have the new fields before a deploy.
+- **API fields:** the exact shapes are in `src/types/responses/job_boards.ts` and `rewards.ts` in walkscape-tools-server.
+- **Hidden loot tables:** the API leaves them out already, so `prototype/hidden-loot-tables.json` is not needed after this ticket.
+- **Test servers:** always listen on `127.0.0.1`. On all addresses, macOS can pick a port that another program uses, and tests fail at random. See `tests/fixtures/listen.ts` in walkscape-tools-server.
+
 ## Tasks
 
 1. Copy `ToolsApiClient`, `PacedGameDataSource` and the fetch helper from `walkscape-map/apps/server/src/` (`source/`, `data/fetchRows.ts`), and remove the parts for map images. Note in the file where the copy came from.
