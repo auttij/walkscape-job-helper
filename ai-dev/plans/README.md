@@ -12,7 +12,7 @@ The first version was a prototype: a script that read the game data files direct
 | 02 | [Calculation module](02-calculation-module.md) | Medium | 01 | Done (2026-12-23) |
 | 03 | [Data from the tools API](03-data-from-tools-api.md) | Medium | 02, and tools-server tickets 13 and 14 | Done (2026-12-23) |
 | 04 | [Standalone page](04-standalone-page.md) | Medium | 03 | Done (2026-12-23) |
-| 05 | [Check against live jobs](05-live-job-check.md) | Small | 03, 04 | Open |
+| 05 | [Check against live jobs](05-live-job-check.md) | Small | 03, 04 | Done (2026-12-23) |
 
 ## Part 2: hosted service
 

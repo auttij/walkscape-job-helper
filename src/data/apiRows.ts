@@ -112,6 +112,26 @@ export const itemRowSchema = z.object({
   tables: z.array(lootTableRollSchema).nullable().optional(),
 });
 
+const liveJobOption = z.object({
+  item: z.object({ id: z.string().nullable(), quality: z.string().nullable(), tag: z.string().nullable() }),
+  quantity: z.number(),
+});
+
+/** `/jobs`. It is one object, not a list. */
+export const jobsWeekSchema = z.object({
+  weekIndex: z.number(),
+  endsAt: z.iso.datetime({ offset: true }),
+  jobs: z.array(
+    z.object({
+      id: z.number(),
+      board: z.string().nullable(),
+      difficulty: z.string().nullable(),
+      bonus: z.boolean(),
+      goals: z.array(liveJobOption.extend({ alternatives: z.array(liveJobOption) })),
+    }),
+  ),
+});
+
 export type ItemRow = z.infer<typeof itemRowSchema>;
 
 /** A tools API response that does not match what the builder needs. */
@@ -123,11 +143,11 @@ export class ApiShapeError extends Error {
 }
 
 /**
- * Parses a response as a list of rows. The error names the resource, the row
- * index and the field paths, never the values: those are game data.
+ * Parses a response. The error names the resource and the field paths, with
+ * the index of a row, never the values: those are game data.
  */
-export const parseRows = <T>(json: unknown, schema: z.ZodType<T>, what: string): T[] => {
-  const result = z.array(schema).safeParse(json);
+export const parseResponse = <T>(json: unknown, schema: z.ZodType<T>, what: string): T => {
+  const result = schema.safeParse(json);
   if (!result.success) {
     const where = result.error.issues
       .slice(0, 5)
@@ -137,3 +157,7 @@ export const parseRows = <T>(json: unknown, schema: z.ZodType<T>, what: string):
   }
   return result.data;
 };
+
+/** Parses a response that is a list of rows. */
+export const parseRows = <T>(json: unknown, schema: z.ZodType<T>, what: string): T[] =>
+  parseResponse(json, z.array(schema), what);

@@ -79,6 +79,15 @@ export class ToolsApiClient implements GameDataSource {
     return this.#json(`/${checkResource(resource)}/search?${query}`);
   }
 
+  async getJobs(): Promise<unknown> {
+    try {
+      return await this.#json("/jobs");
+    } catch (error) {
+      if (error instanceof ToolsApiError && error.status === 503) return null;
+      throw error;
+    }
+  }
+
   async getOpenApiDocument(): Promise<unknown> {
     return this.#json("/docs/openapi.json");
   }

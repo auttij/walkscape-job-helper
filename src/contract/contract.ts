@@ -6,6 +6,7 @@ import {
   factionRowSchema,
   itemRowSchema,
   jobBoardRowSchema,
+  jobsWeekSchema,
   listRowSchema,
   lootTableRowSchema,
   recipeRowSchema,
@@ -23,10 +24,10 @@ import { apiVersionSchema, iconBatchSchema } from "../source/GameDataSource.js";
  */
 
 /** Which response a schema is read from. */
-export type Endpoint = "list" | "search" | "detail" | "version" | "icon batch";
+export type Endpoint = "list" | "search" | "detail" | "version" | "jobs" | "icon batch";
 
 export interface ContractEntry {
-  /** The resource, such as `locations`; empty for `/version` and `/icons/batch`. */
+  /** The resource, such as `locations`; empty for `/version`, `/jobs` and `/icons/batch`. */
   resource: string;
   endpoint: Endpoint;
   schema: z.ZodType;
@@ -44,6 +45,7 @@ const detailedRows = (resource: string, searchField: string, schema: z.ZodType):
 /** Every response the builder reads, and the schema it reads it with. */
 export const CONTRACT: readonly ContractEntry[] = [
   { resource: "", endpoint: "version", schema: apiVersionSchema },
+  { resource: "", endpoint: "jobs", schema: jobsWeekSchema },
   { resource: "", endpoint: "icon batch", schema: iconBatchSchema },
   ...detailedRows("job_boards", "faction", jobBoardRowSchema),
   ...detailedRows("recipes", "relatedSkills", recipeRowSchema),
@@ -82,7 +84,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 function operationSchema(document: Record<string, unknown>, entry: ContractEntry): JsonSchema | undefined {
   const paths = isObject(document.paths) ? document.paths : {};
   const batch = entry.endpoint === "icon batch";
-  const base = batch ? "/icons/batch" : entry.endpoint === "version" ? "/version" : `/${entry.resource}`;
+  const base = batch ? "/icons/batch" : entry.resource ? `/${entry.resource}` : `/${entry.endpoint}`;
   const candidates =
     entry.endpoint === "detail" ? [`${base}/{id}`] : entry.endpoint === "search" ? [`${base}/search`] : [`${base}/`, base];
   for (const candidate of candidates) {
@@ -96,8 +98,8 @@ function operationSchema(document: Record<string, unknown>, entry: ContractEntry
 }
 
 function endpointName(entry: ContractEntry): string {
-  if (entry.endpoint === "version") return "/version";
   if (entry.endpoint === "icon batch") return "/icons/batch";
+  if (!entry.resource) return `/${entry.endpoint}`;
   if (entry.endpoint === "search") return `/${entry.resource}/search`;
   return entry.endpoint === "list" ? `/${entry.resource}` : `/${entry.resource}/{id}`;
 }

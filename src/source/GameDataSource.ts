@@ -31,6 +31,11 @@ export interface GameDataSource {
    * whose field equals the value or, for a list field, holds it.
    */
   searchDetailed(resource: string, field: string, value: string): Promise<unknown>;
+  /**
+   * `GET /jobs`: the real jobs of this week. Null if the API does not have
+   * them now (503). The builder validates the JSON.
+   */
+  getJobs(): Promise<unknown>;
   /** `GET /docs/openapi.json`. It lists the values of each search field. */
   getOpenApiDocument(): Promise<unknown>;
   /**

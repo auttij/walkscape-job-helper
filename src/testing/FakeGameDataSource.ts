@@ -8,6 +8,8 @@ export interface FakeData {
   version?: string;
   /** Full rows per resource. Lists, details and searches all read these. */
   rows?: Record<string, Row[]>;
+  /** The response of `/jobs`. Without it, the jobs are not available. */
+  jobs?: unknown;
   /** Search field values per resource, written into the OpenAPI document. */
   searchFields?: Record<string, Record<string, string[]>>;
   /** Search results to leave out, by resource and row id, to test the fallback. */
@@ -55,6 +57,11 @@ export class FakeGameDataSource implements GameDataSource {
       const v = row[field];
       return v === value || (Array.isArray(v) && v.includes(value));
     });
+  }
+
+  async getJobs(): Promise<unknown> {
+    this.calls.push("jobs");
+    return this.#data.jobs ?? null;
   }
 
   async getOpenApiDocument(): Promise<unknown> {

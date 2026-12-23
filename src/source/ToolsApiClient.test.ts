@@ -64,6 +64,19 @@ describe("ToolsApiClient requests", () => {
     ]);
   });
 
+  it("gets the jobs of this week", async () => {
+    const { client, fetchMock } = setup([jsonResponse({ weekIndex: 1, jobs: [] })]);
+    await expect(client.getJobs()).resolves.toEqual({ weekIndex: 1, jobs: [] });
+    expect(fetchMock.mock.calls[0]![0]).toBe(`${BASE}/jobs`);
+  });
+
+  it("gives null if the jobs are not available, and an error for other problems", async () => {
+    const answer = (status: number) => setup([jsonResponse({}, status)], { retries: 0 }).client.getJobs();
+    await expect(answer(503)).resolves.toBeNull();
+    await expect(answer(500)).rejects.toMatchObject({ status: 500 });
+    await expect(answer(404)).rejects.toMatchObject({ status: 404 });
+  });
+
   it("asks for many icons in one POST", async () => {
     const paths = ["assets/icons/a.png", "assets/icons/b.png"];
     const { client, fetchMock } = setup([

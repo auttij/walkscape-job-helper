@@ -2,6 +2,7 @@ import { filterFine, itemVersionIds, readExport } from "../core/index.js";
 import type { FineFilter } from "../core/index.js";
 import type { PageData } from "../data/pageData.js";
 import { byId, h } from "./dom.js";
+import { jobCheckText } from "./format.js";
 import { groupRows } from "./groups.js";
 import { itemTable, statusMark } from "./itemTable.js";
 import type { ItemRow } from "./itemTable.js";
@@ -232,6 +233,9 @@ const setUpResults = () => {
 const showFacts = () => {
   byId("version", HTMLElement).textContent =
     `Game data version ${model.version}. Page made on ${model.builtAt.slice(0, 10)}.`;
+  const jobCheck = byId("job-check", HTMLElement);
+  jobCheck.textContent = jobCheckText(model.jobCheck);
+  jobCheck.classList.toggle("warn", Boolean(model.jobCheck?.mismatches));
   const boards = bonusOnlyBoards(model);
   const bonusOnly = byId("bonus-only", HTMLElement);
   bonusOnly.hidden = !boards.length;

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { formatAmounts, formatNumber, formatOwned } from "./format.js";
+import { formatAmounts, formatNumber, formatOwned, jobCheckText } from "./format.js";
 
 it("puts spaces in large numbers", () => {
   expect(formatNumber(1234567)).toBe("1\u00a0234\u00a0567");
@@ -20,4 +20,13 @@ it("names what the player has", () => {
       { quality: "uncommon", fine: false, amount: 2 },
     ]),
   ).toBe("You have 1\u00a0200, 3 fine, 2 good");
+});
+
+it("says if the live jobs match", () => {
+  const check = { week: 9, matches: 12, mismatches: 0, checkedAt: "2000-01-02T03:04:05.000Z" };
+  expect(jobCheckText(check)).toBe("Checked on 2000-01-02: the amounts match all 12 live jobs of that week.");
+  expect(jobCheckText({ ...check, matches: 9, mismatches: 3 })).toBe(
+    "3 of 12 live jobs had other amounts or qualities on 2000-01-02. The amounts on this page can be out of date.",
+  );
+  expect(jobCheckText(null)).toBe("The amounts were not checked against live jobs.");
 });
