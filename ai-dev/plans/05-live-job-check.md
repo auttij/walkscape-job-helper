@@ -1,5 +1,7 @@
 # 05: Check against live jobs
 
+**Status:** Done (2026-12-23)
+
 ## Context
 
 The amount rule (ticket 02) was worked out from live jobs. If the developers change the rule, the tool would show wrong amounts without an error. `/jobs` in the tools API returns this week's real jobs, so the build can compare them.
