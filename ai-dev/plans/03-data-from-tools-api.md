@@ -24,8 +24,10 @@ Search with `detailed=true` returns full rows, so few calls are needed (counts f
 | Recipes | `/recipes/search?relatedSkills=<id>` | 6 |
 | Activities | `/activities/search?relatedSkillsList=<id>` | 12 |
 | Loot tables | `/loot_tables/search?category=<id>` | 4 |
-| Items and chests | `/items/search?type=<type>` for the types the page needs | about 5 |
-| Icons | `POST /icons/batch` | a few |
+| Items and chests | `/items/search?type=<type>` for `material`, `consumable`, `crafted`, `loot` and `container` | 5 |
+| Icons | `POST /icons/batch`, 50 icons per call | 4 |
+| Lists, to find rows that no search returns | `/job_boards`, `/recipes`, `/activities`, `/loot_tables` | 4 |
+| Search values and version | `/docs/openapi.json`, `/version` | 2 |
 
 One activity has no related skill, so no search finds it. Compare the search results with the list and get missing rows by id.
 
@@ -45,6 +47,19 @@ One activity has no related skill, so no search finds it. Compare the search res
 5. Stop with a clear error if a goal has an unknown item or an item has no source at all. Do not write a file with missing parts.
 6. Add `npm run contract:check`, as in the map: it compares the schemas with the API's OpenAPI document and prints only field paths and type names.
 7. Tests with a fake data source and made-up data.
+
+## Decisions
+
+Checked against the code and a local API on 2026-12-23.
+
+- **Search fields are named in the code.** The fetch helper of the map picks the field with the fewest values. For recipes that is `keywords`, which finds only 63 of 276 rows, and the other rows would need one call each. The values of the field still come from the OpenAPI document.
+- **Icons stay data URIs.** The map decodes them to files. This tool does not need the bytes.
+- **Faction icon:** `smallIcon` of `/factions`, the same icon as in the prototype.
+- **An icon that the API does not have** gives a warning, not an error. The API sends a fallback icon for it. An icon that the API cannot read is an error.
+- **`TOOLS_API_KEY` is required.** A local API with `NODE_ENV=development` accepts any value.
+- **`out/data.json`** has the version, skills, factions with breakpoints, boards, names of activities and chests, and items with sources and offers. Items keep `type`, `gearType` and `keywords`, so that ticket 04 can group them.
+- **Contract check:** `/items` is a union of item types. An optional field is a problem only if no type has it.
+- **`src/index.ts` is removed.** The entry points are in `src/scripts/`.
 
 ## Acceptance criteria
 
