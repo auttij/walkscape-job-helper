@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "build:data": "npm run build && node --env-file-if-exists=.env dist/scripts/buildData.js"
+    "build:data": "npm run build && node --env-file-if-exists=.env dist/scripts/buildData.js",
+    "contract:check": "npm run build && node --env-file-if-exists=.env dist/scripts/contractCheck.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

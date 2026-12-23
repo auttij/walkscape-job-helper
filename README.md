@@ -46,5 +46,6 @@ Run `npm ci` first.
 | `npm run lint` | Runs ESLint |
 | `npm test` | Runs the unit tests |
 | `npm run build` | Compiles `src/` to `dist/` |
+| `npm run contract:check` | Checks that the tools API has the fields that the tool reads. It needs a running API |
 
-CI runs all four on each pull request. They do not include the prototype.
+CI runs the first four on each pull request. They do not include the prototype.
