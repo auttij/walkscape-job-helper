@@ -273,6 +273,17 @@ test("does not show the jobs of a week that ended", async ({ page, folder }) => 
   await expect(page.locator("#week")).toHaveText("This week's jobs are not available right now.");
 });
 
+test("scrolls back to the tabs", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 500 });
+  const button = page.getByRole("button", { name: "Back to the top" });
+  await expect(button).toBeHidden();
+  await page.locator("footer").scrollIntoViewIfNeeded();
+  await button.click();
+  await expect(button).toBeHidden();
+  await expect.poll(() => page.locator("#job-set").evaluate((tabs) => Math.round(tabs.getBoundingClientRect().top))).toBe(16);
+  await expect(page.getByRole("radio", { name: "All possible jobs" })).toBeFocused();
+});
+
 test("has a compact layout, by default on a narrow screen only", async ({ page }) => {
   const layout = page.getByLabel("Layout");
   await page.setViewportSize({ width: 1400, height: 800 });

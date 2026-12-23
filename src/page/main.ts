@@ -259,6 +259,22 @@ const setUpResults = () => {
   });
 };
 
+/** The button shows when the tabs are above the screen, and scrolls back to them. */
+const setUpToTop = () => {
+  const button = byId("to-top", HTMLButtonElement);
+  const tabs = byId("job-set", HTMLElement);
+  // The margin counts all that is below the screen as visible. Without it, a
+  // jump from above the tabs to below them would not be a change.
+  const below = { rootMargin: "0px 0px 1000000px 0px" };
+  new IntersectionObserver(([entry]) => (button.hidden = entry?.isIntersecting ?? true), below).observe(tabs);
+  button.addEventListener("click", () => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The button disappears, so the keyboard focus goes to the open tab.
+    jobSets.find((input) => input.checked)?.focus({ preventScroll: true });
+    tabs.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+  });
+};
+
 const showFacts = () => {
   byId("version", HTMLElement).textContent =
     `Updated on ${model.builtAt.slice(0, 10)}. Game data version ${model.version}.`;
@@ -272,5 +288,6 @@ setUpFilters();
 setUpJobs();
 setUpExport();
 setUpResults();
+setUpToTop();
 showFacts();
 draw();

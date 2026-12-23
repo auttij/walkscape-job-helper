@@ -548,6 +548,20 @@ td {
   margin-top: 48px;
   padding-block: 8px 24px;
 }
+#to-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--pin);
+  color: #24160d;
+  font: 800 24px/1 system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 2px 8px #0006;
+}
 footer {
   padding-block: 0 88px;
   color: var(--soft);
