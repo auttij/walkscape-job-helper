@@ -2,12 +2,12 @@ import { DIFFICULTY_NAMES, filterFine, itemVersionIds, readExport } from "../cor
 import type { FineFilter } from "../core/index.js";
 import type { PageData } from "../data/pageData.js";
 import { byId, h } from "./dom.js";
-import { jobCheckText } from "./format.js";
+import { jobCheckText, weekText } from "./format.js";
 import { groupRows } from "./groups.js";
 import { itemTable, statusMark } from "./itemTable.js";
 import type { AmountColumn, ItemRow } from "./itemTable.js";
 import { makeJobsPanel } from "./jobsPanel.js";
-import { bonusOnlyBoards, isJobShown, makeModel } from "./model.js";
+import { bonusOnlyBoards, isJobShown, isWeekCurrent, makeModel } from "./model.js";
 import * as saved from "./saved.js";
 import { STATUSES, statusIndex, statusTexts } from "./status.js";
 import type { Comparison } from "./status.js";
@@ -39,6 +39,7 @@ const exportPanel = byId("exp", HTMLDetailsElement);
 const exportText = byId("export-text", HTMLTextAreaElement);
 const message = byId("msg", HTMLElement);
 const results = byId("out", HTMLElement);
+const jobSets = [...byId("job-set", HTMLElement).querySelectorAll("input")];
 /** The width where style.css changes to the layout of a narrow screen. */
 const narrow = window.matchMedia("(max-width: 880px)");
 
@@ -103,9 +104,23 @@ const drawResults = (rows: ItemRow[], difficulties: number[], comparison: Compar
   results.replaceChildren(...sections);
 };
 
+/** Shows the tabs, and gives the items of the one that is open. */
+const drawJobSet = () => {
+  const { week } = model;
+  const current = isWeekCurrent(week, new Date());
+  const shown = current ? filters.jobSet : "all";
+  for (const input of jobSets) {
+    input.checked = input.value === shown;
+    input.disabled = input.value === "week" && !current;
+  }
+  byId("week", HTMLElement).textContent = weekText(week, current);
+  return current && shown === "week" ? week.items : model.items;
+};
+
 function draw(): void {
   const comparison = owned && { owned, plenty: filters.plenty };
   layout.value = filters.layout ?? (narrow.matches ? "compact" : "split");
+  const items = drawJobSet();
   jobsPanel.update();
   byId("jobs-title", HTMLElement).textContent = jobsPanel.summary();
   byId("export-title", HTMLElement).textContent = owned
@@ -120,7 +135,7 @@ function draw(): void {
   const shownKeys = new Set(shownJobs.map(({ key }) => key));
   const difficulties = [...new Set(shownJobs.map(({ column }) => column))].sort((a, b) => a - b);
   const searched = filters.search.trim().toLowerCase();
-  const matches = model.items
+  const matches = items
     .filter(({ name }) => name.toLowerCase().includes(searched))
     .map((item): ItemRow => {
       const offers = item.offers.filter(({ jobKey }) => shownKeys.has(jobKey));
@@ -131,7 +146,7 @@ function draw(): void {
 
   drawResults(rows, difficulties, comparison);
   byId("count", HTMLElement).textContent = rows.length
-    ? `${rows.length} of ${model.items.length} items`
+    ? `${rows.length} of ${items.length} items`
     : difficulties.length
       ? "No items match. Clear the search or a filter."
       : "No jobs are selected. Turn on a board and a difficulty.";
@@ -152,6 +167,7 @@ const setUpFilters = () => {
   onInput(groupBy, () => (filters.groupBy = groupBy.value === "skill" ? "skill" : "type"));
   onInput(fine, () => (filters.fine = fine.value as FineFilter));
   onInput(layout, () => (filters.layout = layout.value === "compact" ? "compact" : "split"));
+  jobSets.forEach((input) => onInput(input, () => (filters.jobSet = input.value === "week" ? "week" : "all")));
   narrow.addEventListener("change", draw);
   onInput(status, () => (filters.status = status.value as saved.StatusFilter));
   onInput(plenty, () => (filters.plenty = saved.readPlenty(plenty.value)));

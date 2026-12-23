@@ -57,6 +57,13 @@ export interface ItemView {
   offers: OfferView[];
 }
 
+export interface WeekView {
+  /** ISO 8601. */
+  endsAt: string;
+  /** Only the items of this week's jobs. Their offers are those jobs. */
+  items: ItemView[];
+}
+
 export interface PageModel {
   version: string;
   builtAt: string;
@@ -67,6 +74,8 @@ export interface PageModel {
   /** Skills that give an item. */
   skills: string[];
   items: ItemView[];
+  /** Null if the data has no jobs of a week. */
+  week: WeekView | null;
 }
 
 /** Ids of the API have no slash. */
@@ -109,6 +118,23 @@ export const makeModel = (data: PageData): PageModel => {
   const skillNames = (ids: string[]) => ids.map((id) => data.skills[id] ?? id);
   const qualityIndex = ({ quality }: Offer) => (quality === null ? -1 : QUALITIES.indexOf(quality));
 
+  const offerViews = (offers: Offer[]): OfferView[] =>
+    offers
+      .map((offer) => ({
+        ...offer,
+        jobKey: jobKey(offer.board, offer.difficulty),
+        boardName: boards[boardIndex.get(offer.board)!]!.name,
+        column: column(offer.difficulty),
+      }))
+      .sort(
+        (a, b) =>
+          boardIndex.get(a.board)! - boardIndex.get(b.board)! ||
+          a.column - b.column ||
+          Number(a.bonus) - Number(b.bonus) ||
+          Number(a.fine) - Number(b.fine) ||
+          qualityIndex(a) - qualityIndex(b),
+      );
+
   const items = data.items
     .map((item): ItemView => ({
       id: item.id,
@@ -124,23 +150,15 @@ export const makeModel = (data: PageData): PageModel => {
         skills: skillNames(skills),
       })),
       chests: item.source.chests.map((id) => data.chests[id] ?? id).sort((a, b) => a.localeCompare(b)),
-      offers: item.offers
-        .map((offer) => ({
-          ...offer,
-          jobKey: jobKey(offer.board, offer.difficulty),
-          boardName: boards[boardIndex.get(offer.board)!]!.name,
-          column: column(offer.difficulty),
-        }))
-        .sort(
-          (a, b) =>
-            boardIndex.get(a.board)! - boardIndex.get(b.board)! ||
-            a.column - b.column ||
-            Number(a.bonus) - Number(b.bonus) ||
-            Number(a.fine) - Number(b.fine) ||
-            qualityIndex(a) - qualityIndex(b),
-        ),
+      offers: offerViews(item.offers),
     }))
     .sort(byName);
+
+  const { week } = data;
+  const weekItems = (offers: Offer[]) =>
+    items
+      .map((item) => ({ ...item, offers: offerViews(offers.filter((offer) => offer.item === item.id)) }))
+      .filter((item) => item.offers.length);
 
   return {
     version: data.version,
@@ -150,8 +168,14 @@ export const makeModel = (data: PageData): PageModel => {
     jobs: boards.flatMap((board) => board.jobs),
     skills: [...new Set(items.flatMap((item) => item.skills))].sort((a, b) => a.localeCompare(b)),
     items,
+    // Data from before this field was added has no `week`.
+    week: week ? { endsAt: week.endsAt, items: weekItems(week.offers) } : null,
   };
 };
+
+/** False from the end of the week: a saved page can be opened much later. */
+export const isWeekCurrent = (week: WeekView | null, now: Date): week is WeekView =>
+  week !== null && now.getTime() < Date.parse(week.endsAt);
 
 /** What the player chose in the table of boards and difficulties. */
 export interface Selection {

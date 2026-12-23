@@ -1,6 +1,7 @@
 import { craftedQualityName, fineName } from "../core/index.js";
 import type { Offer, OwnedVersion } from "../core/index.js";
 import type { JobCheck } from "../data/pageData.js";
+import type { WeekView } from "./model.js";
 
 /** 1234567 as "1 234 567", with spaces that do not break. */
 export const formatNumber = (value: number): string => value.toLocaleString("en-GB").replace(/,/g, "\u00a0");
@@ -33,4 +34,11 @@ export const jobCheckText = (check: JobCheck | null): string => {
   return mismatches
     ? `${mismatches} of ${total} live jobs had other amounts or qualities on ${date}. The amounts on this page can be out of date.`
     : `Checked on ${date}: the amounts match all ${total} live jobs of that week.`;
+};
+
+/** The note next to the tabs. */
+export const weekText = (week: Pick<WeekView, "endsAt"> | null, current: boolean): string => {
+  if (!week) return "This page was made without the jobs of a week.";
+  const end = `${week.endsAt.slice(0, 16).replace("T", " ")} UTC`;
+  return current ? `This week ends on ${end}.` : `The week of this page ended on ${end}. Its jobs are not shown.`;
 };

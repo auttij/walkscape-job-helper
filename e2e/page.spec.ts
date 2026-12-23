@@ -242,6 +242,39 @@ test("uses the defaults if the saved values are broken", async ({ page }) => {
   await expect(board(page, "Crater")).toBeChecked();
 });
 
+test("shows this week's jobs", async ({ page }) => {
+  await page.getByRole("radio", { name: "This week's jobs" }).check();
+  await expect(count(page)).toHaveText("2 of 2 items");
+  await expect(page.locator("#week")).toHaveText("This week ends on 2999-01-03 00:00 UTC.");
+  await expect(item(page, "Moon pebble").locator("[data-l=Medium]")).toHaveText("30");
+  await expect(item(page, "Moon pebble").locator("[data-l=Easy]")).toHaveText("Fine5");
+  await expect(item(page, "Moon pebble").locator("[data-l=Hard]")).toBeEmpty();
+  await expectSameAfterReload(page);
+  await expect(page.getByRole("radio", { name: "This week's jobs" })).toBeChecked();
+
+  await board(page, "Crater").uncheck();
+  await expect(count(page)).toHaveText("1 of 2 items");
+  await page.getByRole("radio", { name: "All possible jobs" }).check();
+  await expect(count(page)).toHaveText("3 of 4 items");
+});
+
+test("does not show the jobs of a week that ended", async ({ page, folder }) => {
+  await page.getByRole("radio", { name: "This week's jobs" }).check();
+  const shell = await readFile("dist/page/shell.html", "utf8");
+  const data = makePageData();
+  const show = async (week: typeof data.week) => {
+    await writeFile(path.join(folder, "job-helper.html"), renderPage(shell, { ...data, week }));
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "This week's jobs" })).toBeDisabled();
+    await expect(page.getByRole("radio", { name: "All possible jobs" })).toBeChecked();
+    await expect(count(page)).toHaveText("4 of 4 items");
+  };
+  await show({ ...data.week!, endsAt: "2000-01-03T00:00:00.000Z" });
+  await expect(page.locator("#week")).toContainText("ended on 2000-01-03 00:00 UTC");
+  await show(null);
+  await expect(page.locator("#week")).toHaveText("This page was made without the jobs of a week.");
+});
+
 test("has a compact layout, by default on a narrow screen only", async ({ page }) => {
   const layout = page.getByLabel("Layout");
   await page.setViewportSize({ width: 1400, height: 800 });

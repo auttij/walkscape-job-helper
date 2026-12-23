@@ -53,6 +53,12 @@
   </div>
 </header>
 <main class="in">
+  <fieldset id="job-set">
+    <legend>Jobs to show</legend>
+    <label><input type="radio" name="job-set" value="all"><span>All possible jobs</span></label>
+    <label><input type="radio" name="job-set" value="week"><span>This week's jobs</span></label>
+    <p id="week"></p>
+  </fieldset>
   <nav id="nav" aria-label="Groups"></nav>
   <p id="count" aria-live="polite"></p>
   <p id="key" class="mine" hidden></p>
@@ -62,6 +68,7 @@
     <ul>
       <li>Boards and difficulties: yellow jobs are shown. Select a job to turn it on or off, or select a difficulty name to change the full column. The checkbox turns a full board on or off and keeps its difficulty choices. A job with a level, such as "Level 3", is locked until your faction level is high enough.</li>
       <li>Your export sets the reputation. You can change the reputation or the level to see what a different level gives.</li>
+      <li>"All possible jobs" has every job that the boards can have. "This week's jobs" has only the real jobs of this week, with their real amounts. The filters work on both.</li>
       <li>The compact layout has one amount for all difficulties that are turned on. Open an item to see each job. A narrow screen starts with this layout.</li>
       <li>An empty cell means that no job of that difficulty asks for the item.</li>
       <li>Two amounts, such as "43 or 108", come from different boards, or from normal and bonus easy jobs. Three or more show as a range.</li>

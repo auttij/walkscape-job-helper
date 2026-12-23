@@ -11,13 +11,13 @@ const makeStore = (values: Record<string, string> = {}) => {
   return { map, store };
 };
 
-const DEFAULTS: saved.Filters = { layout: null, search: "", groupBy: "type", fine: "all", status: "", plenty: 5 };
+const DEFAULTS: saved.Filters = { jobSet: "all", layout: null, search: "", groupBy: "type", fine: "all", status: "", plenty: 5 };
 
 describe("filters", () => {
   it("gives back what was saved", () => {
     const { store } = makeStore();
     const filters: saved.Filters = {
-      layout: "compact", search: "a", groupBy: "skill", fine: "only", status: "e", plenty: 9,
+      jobSet: "week", layout: "compact", search: "a", groupBy: "skill", fine: "only", status: "e", plenty: 9,
     };
     expect(saved.saveFilters(store, filters)).toBe(true);
     expect(saved.loadFilters(store)).toEqual(filters);
@@ -30,7 +30,7 @@ describe("filters", () => {
     });
   });
 
-  it.each(["{", "null", "[]", "3", '{"s":1,"g":"x","f":true,"h":7,"t":"many","l":"wide"}'])("has defaults for %s", (value) => {
+  it.each(["{", "null", "[]", "3", '{"s":1,"g":"x","f":true,"h":7,"t":"many","w":1,"l":"wide"}'])("has defaults for %s", (value) => {
     expect(saved.loadFilters(makeStore({ jobItems: value }).store)).toEqual(DEFAULTS);
   });
 

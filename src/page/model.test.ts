@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makePageData } from "../testing/pageData.js";
-import { bonusOnlyBoards, isJobShown, levelOf, makeModel, toggleJobs } from "./model.js";
+import { bonusOnlyBoards, isJobShown, isWeekCurrent, levelOf, makeModel, toggleJobs } from "./model.js";
 import type { Selection } from "./model.js";
 
 const model = makeModel(makePageData());
@@ -35,6 +35,23 @@ describe("makeModel", () => {
 
   it("finds the boards that have only bonus jobs in the easy column", () => {
     expect(bonusOnlyBoards(model)).toEqual(["Flare"]);
+  });
+});
+
+describe("week", () => {
+  it("has only the items and jobs of the week", () => {
+    expect(model.week!.items.map(({ id, offers }) => [id, offers.map(({ jobKey, amount }) => [jobKey, amount])])).toEqual([
+      ["lamp", [["crater/hard", 4]]],
+      ["pebble", [["crater/easy", 5], ["dune/mediocre", 30]]],
+    ]);
+    expect(makeModel({ ...makePageData(), week: null }).week).toBeNull();
+  });
+
+  it("is current until its end", () => {
+    const week = { endsAt: "2000-01-03T00:00:00.000Z", items: [] };
+    expect(isWeekCurrent(week, new Date("2000-01-02T23:59:59Z"))).toBe(true);
+    expect(isWeekCurrent(week, new Date(week.endsAt))).toBe(false);
+    expect(isWeekCurrent(null, new Date())).toBe(false);
   });
 });
 
