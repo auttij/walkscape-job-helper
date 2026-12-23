@@ -1,0 +1,25 @@
+{
+  "name": "walkscape-job-helper",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Shows which items the WalkScape job boards can ask for",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.0.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^5.2.2",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

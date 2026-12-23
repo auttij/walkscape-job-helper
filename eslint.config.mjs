@@ -1,0 +1,27 @@
+// Flat config for ESLint 10, with the same rules as walkscape-map.
+// The style rules are deprecated in ESLint core but still work.
+import js from "@eslint/js";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+
+export default tseslint.config(
+  {
+    // The prototype is replaced ticket by ticket, so it is not linted.
+    ignores: ["dist/**", "out/**", "data/**", "prototype/**"],
+  },
+  js.configs.recommended,
+  tseslint.configs.recommended,
+  {
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      indent: ["error", 2, { SwitchCase: 1 }],
+      "linebreak-style": ["error", "unix"],
+      quotes: ["error", "double"],
+      semi: ["error", "always"],
+    },
+  },
+);
