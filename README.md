@@ -24,6 +24,10 @@ The game data and icons belong to the game developers.
 
 If the data has a gap, for example a job with an unknown item, the command stops with an error and writes no file.
 
+The command also compares the calculated amounts with this week's live jobs (`/jobs` of the API). It logs the week, the number of matches and mismatches, and the ids of the jobs that differ. The page shows the result. A job from before a game update can keep its old amount until the week ends, so a mismatch does not stop the command. Add `--strict` to stop on a mismatch: `npm run build:data -- --strict`.
+
+If the API has no jobs (503), or only jobs of a week that has ended, the data is built without the check, and the page says so. A local API needs `OFFICIAL_API_BASE_URL` in its `.env` to have the jobs.
+
 ## Build the page
 
 `npm run build:page` puts the data from `out/data.json` into `out/job-helper.html`. It does not use the API, so build the data first.
