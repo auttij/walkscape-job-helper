@@ -536,6 +536,8 @@ td {
   height: 9px;
   margin-right: 5px;
   background: var(--c);
+  /* Light colours need an edge on the paper. */
+  box-shadow: 0 0 0 1px light-dark(#2a170b99,#0000);
 }
 .common {
   --c:#9a9a9a;
@@ -552,8 +554,9 @@ td {
 .legendary {
   --c:#ea8a14;
 }
+/* The colour of fine items in the game. */
 .fine {
-  --c:var(--pin);
+  --c:rgb(176 247 238);
 }
 .det {
   grid-column: 1 / -1;
