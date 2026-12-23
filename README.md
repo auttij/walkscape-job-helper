@@ -52,6 +52,7 @@ Run `npm ci` first.
 | `npm run lint` | Runs ESLint |
 | `npm test` | Runs the unit tests |
 | `npm run build` | Compiles `src/` to `dist/`, and bundles the page without data to `dist/page/shell.html` |
+| `npm run test:e2e` | Builds the page with made-up data and tests it in Chromium. Run `npx playwright install chromium` once before |
 | `npm run contract:check` | Checks that the tools API has the fields that the tool reads. It needs a running API |
 
-CI runs the first four on each pull request. They do not include the prototype.
+CI runs the first five on each pull request.

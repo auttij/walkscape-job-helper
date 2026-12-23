@@ -1,0 +1,239 @@
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { expect, test as base, type Page } from "@playwright/test";
+import { renderPage } from "../src/data/renderPage.js";
+import { makePageData } from "../src/testing/pageData.js";
+
+const EXPORT = {
+  name: "Tester",
+  bank: { moon_pebble: 60, moon_pebble_fine: 5, unknown_thing: 9 },
+  inventory: { moon_pebble: 40, hot_soup: 1 },
+  reputation: { moons_guild: 30.5, sun_club: 10 },
+};
+
+/** Opens the page as a file that is alone in its folder. */
+const test = base.extend<{ folder: string; requests: string[]; errors: string[] }>({
+  // eslint-disable-next-line no-empty-pattern
+  folder: async ({}, use) => {
+    const folder = await mkdtemp(path.join(tmpdir(), "job-helper-"));
+    const shell = await readFile("dist/page/shell.html", "utf8");
+    await writeFile(path.join(folder, "job-helper.html"), renderPage(shell, makePageData()));
+    await use(folder);
+    await rm(folder, { recursive: true });
+  },
+  requests: async ({}, use) => use([]), // eslint-disable-line no-empty-pattern
+  errors: async ({}, use) => use([]), // eslint-disable-line no-empty-pattern
+  page: async ({ page, folder, requests, errors }, use) => {
+    page.on("request", (request) => requests.push(request.url()));
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (line) => line.type() === "error" && errors.push(line.text()));
+    await page.goto(pathToFileURL(path.join(folder, "job-helper.html")).href);
+    await use(page);
+    expect(errors).toEqual([]);
+  },
+});
+
+const job = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const board = (page: Page, name: string) => page.getByRole("checkbox", { name });
+const item = (page: Page, name: string) => page.locator("tr.r").filter({ hasText: name }).first();
+const count = (page: Page) => page.locator("#count");
+
+const importExport = async (page: Page, value: unknown = EXPORT) => {
+  await page.locator("#export-title").click();
+  await page.getByLabel("Game export").fill(typeof value === "string" ? value : JSON.stringify(value));
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+};
+
+/** All that the player sees, without the message about the last import. */
+const state = (page: Page) =>
+  page.evaluate(() => ({
+    text: ["jobs", "nav", "count", "key", "out"].map((id) => document.getElementById(id)!.innerText),
+    values: [...document.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")].map((field) =>
+      field instanceof HTMLInputElement && field.type === "checkbox" ? field.checked : field.value,
+    ),
+    pressed: [...document.querySelectorAll("[aria-pressed]")].map((button) => button.getAttribute("aria-pressed")),
+  }));
+
+const expectSameAfterReload = async (page: Page) => {
+  const before = await state(page);
+  await page.reload();
+  expect(await state(page)).toEqual(before);
+};
+
+test("works from an empty folder with no network", async ({ page, folder, requests }) => {
+  expect(await readdir(folder)).toEqual(["job-helper.html"]);
+  await expect(count(page)).toHaveText("4 of 4 items");
+  await expect(page.locator("#version")).toHaveText("Game data version test-1. Page made on 2000-01-02.");
+  expect(requests.filter((url) => !url.startsWith("data:"))).toEqual([page.url()]);
+});
+
+test("shows names as text", async ({ page }) => {
+  await expect(page.getByText("Lamp <img src=x onerror=alert(1)>")).toBeVisible();
+  await expect(page.locator('img[src="x"]')).toHaveCount(0);
+});
+
+test("groups by type and by skill", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "Ores and nuggets 1" })).toBeVisible();
+  await page.getByLabel("Group by").selectOption("skill");
+  await expect(page.getByRole("heading", { level: 2, name: "Digging" })).toBeVisible();
+  await expect(item(page, "Moon pebble")).toBeVisible();
+  await expect(page.locator("tr.r").filter({ hasText: "Moon pebble" })).toHaveCount(2);
+  await expectSameAfterReload(page);
+});
+
+test("shows boards, chances and alternatives of an item", async ({ page }) => {
+  const lamp = page.getByRole("button", { name: /^Lamp/ });
+  await lamp.click();
+  await expect(lamp).toHaveAttribute("aria-expanded", "true");
+  await expect(lamp).toBeFocused();
+  await expect(page.locator(".from")).toHaveText("Made with: Glasswork");
+  await expect(page.locator(".det tbody tr").first().locator("td")).toHaveText([
+    "Crater", "Easy", "Normal", "75 %", "2", "1 good, 1 great",
+  ]);
+  await lamp.click();
+  await expect(page.locator(".det")).toHaveCount(0);
+});
+
+test("filters by name and fine", async ({ page }) => {
+  await page.getByLabel("Search").fill("PEBBLE");
+  await expect(count(page)).toHaveText("1 of 4 items");
+  await page.getByLabel("Fine items").selectOption("only");
+  await expect(item(page, "Moon pebble").locator("[data-l=Easy]")).toHaveText("Fine5");
+  await expectSameAfterReload(page);
+  await page.getByLabel("Search").fill("nothing");
+  await expect(count(page)).toHaveText("No items match. Clear the search or a filter.");
+});
+
+test("imports an export", async ({ page }) => {
+  await expect(page.getByLabel("What I have")).toBeHidden();
+  await importExport(page);
+  await expect(page.locator("#msg")).toHaveText("Loaded. You have 2 of the 4 items.");
+  await expect(page.getByLabel("Moon's Guild reputation")).toHaveValue("30.5");
+  await expect(page.getByLabel("Moon's Guild level")).toHaveValue("1");
+  await expect(item(page, "Moon pebble")).toContainText("You have 100, 5 fine. Some jobs");
+  await expect(page.getByLabel("What I have").locator("option")).toHaveText([
+    "Show all", "Plenty (0)", "Barely enough (0)", "Some jobs (1)", "Need more (3)", "Every job at least once (0)",
+  ]);
+  // Items of other versions of the game are not kept.
+  expect(await page.evaluate(() => localStorage.getItem("jobOwn"))).not.toContain("unknown_thing");
+
+  await page.getByLabel("What I have").selectOption("1");
+  await expect(count(page)).toHaveText("1 of 4 items");
+  await expect(page.locator("#msg")).not.toBeEmpty();
+  await page.reload();
+  await expect(count(page)).toHaveText("1 of 4 items");
+  await expect(page.getByLabel("Moon's Guild reputation")).toHaveValue("30.5");
+});
+
+test("locks the jobs of a new player with no reputation", async ({ page }) => {
+  await importExport(page, { bank: { moon_pebble: 1 }, reputation: {} });
+  await expect(page.getByLabel("Moon's Guild level")).toHaveValue("0");
+  await expect(job(page, "Crater, Medium")).toBeDisabled();
+});
+
+test("changes the number for plenty", async ({ page }) => {
+  await importExport(page, { bank: { moon_pebble: 60 } });
+  await page.getByLabel("Search").fill("pebble");
+  await page.getByLabel("Fine items").selectOption("none");
+  await job(page, "Crater, Hard").click();
+  const status = item(page, "Moon pebble").locator(".st");
+  await expect(status).toHaveText("Barely enough");
+  await page.getByLabel("Plenty, times").fill("2");
+  await expect(status).toHaveText("Plenty");
+  await expectSameAfterReload(page);
+});
+
+test("removes the player's data", async ({ page }) => {
+  await importExport(page);
+  await page.getByLabel("What I have").selectOption("1");
+  await page.locator("#export-title").click();
+  await page.getByRole("button", { name: "Remove my data" }).click();
+  await expect(count(page)).toHaveText("4 of 4 items");
+  await expect(page.getByLabel("Moon's Guild reputation")).toHaveValue("70");
+  const stored = await page.evaluate(() => [localStorage.getItem("jobOwn"), localStorage.getItem("jobRep")]);
+  expect(stored).toEqual([null, "{}"]);
+});
+
+test("explains an export that it cannot read", async ({ page }) => {
+  await importExport(page, '{"bank": {');
+  await expect(page.locator("#msg")).toContainText("This is not a complete export.");
+  await page.getByLabel("Game export").fill("{}");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.locator("#msg")).toHaveText("This export has no bank or inventory.");
+});
+
+test("switches one board off and on, and keeps the others", async ({ page }) => {
+  await job(page, "Crater, Medium").click();
+  await board(page, "Crater").uncheck();
+  await expect(board(page, "Dune")).toBeChecked();
+  await expect(board(page, "Flare")).toBeChecked();
+  await expect(job(page, "Dune, Easy")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#jobs-title")).toHaveText("Boards and difficulties: 3 of 6 unlocked shown");
+  await expect(count(page)).toHaveText("3 of 4 items");
+  await expectSameAfterReload(page);
+
+  await board(page, "Crater").check();
+  await expect(job(page, "Crater, Medium")).toHaveText("Off");
+  await expect(job(page, "Crater, Easy")).toHaveText("✓");
+  await expectSameAfterReload(page);
+});
+
+test("changes a difficulty on one board and on all boards", async ({ page }) => {
+  await job(page, "Dune, Medium").click();
+  await expect(job(page, "Dune, Medium")).toHaveAttribute("aria-pressed", "false");
+  await expect(job(page, "Crater, Medium")).toHaveAttribute("aria-pressed", "true");
+  await job(page, "Medium").click();
+  await expect(job(page, "Dune, Medium")).toHaveAttribute("aria-pressed", "true");
+  await job(page, "Medium").click();
+  await expect(page.locator("th", { hasText: "Medium" })).toHaveCount(0);
+  await expectSameAfterReload(page);
+});
+
+test("changes the reputation across a level", async ({ page }) => {
+  const reputation = page.getByLabel("Moon's Guild reputation");
+  await reputation.fill("69.5");
+  await expect(page.getByLabel("Moon's Guild level")).toHaveValue("1");
+  await expect(job(page, "Crater, Hard")).toHaveText("Level 2");
+  await expect(job(page, "Crater, Hard")).toBeDisabled();
+  await reputation.fill("70");
+  await expect(job(page, "Crater, Hard")).toHaveText("✓");
+  await page.getByLabel("Moon's Guild level").selectOption("0");
+  await expect(reputation).toHaveValue("0");
+  await expect(job(page, "Crater, Medium")).toBeDisabled();
+  await expectSameAfterReload(page);
+});
+
+test("turns all boards off and everything on", async ({ page }) => {
+  await job(page, "Dune, Medium").click();
+  await page.getByRole("button", { name: "Turn all boards off" }).click();
+  await expect(count(page)).toHaveText("No jobs are selected. Turn on a board and a difficulty.");
+  await expectSameAfterReload(page);
+  await page.getByRole("button", { name: "Turn everything on" }).click();
+  await expect(count(page)).toHaveText("4 of 4 items");
+  await expect(job(page, "Dune, Medium")).toHaveText("✓");
+});
+
+test("uses the defaults if the saved values are broken", async ({ page }) => {
+  await page.evaluate(() => {
+    for (const key of ["jobItems", "jobOwn", "jobRep", "jobPick", "jobTab"]) localStorage.setItem(key, "{broken");
+  });
+  await page.reload();
+  await expect(count(page)).toHaveText("4 of 4 items");
+  await expect(board(page, "Crater")).toBeChecked();
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  for (const width of [375, 1000, 1400]) {
+    test(`fits a ${width} px screen in the ${colorScheme} theme`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height: 800 });
+      await importExport(page);
+      await page.getByRole("button", { name: /^Lamp/ }).click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      expect(background).toBe(colorScheme === "light" ? "rgb(255, 255, 255)" : "rgb(27, 18, 12)");
+    });
+  }
+}

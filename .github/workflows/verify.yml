@@ -1,4 +1,4 @@
-# Quality gate: typecheck, lint, unit tests and build. Runs on every PR, and
+# Quality gate: typecheck, lint, unit tests, build and browser tests. Runs on every PR, and
 # by hand from the Actions tab.
 #
 # It needs no secrets and no game data. The data is IP: never add a step that
@@ -47,3 +47,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npm run test:e2e
