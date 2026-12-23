@@ -19,7 +19,16 @@ const lootRows = nullable(
   arr(obj({ rowItemID: nullable(str), rowWeight: num, rowMinimumAmount: num, rowMaximumAmount: num })),
 );
 
+const jobOption = { item: obj({ id: nullable(str), quality: nullable(str), tag: nullable(str) }), quantity: num };
+
 const makeFields = () => ({
+  Job: {
+    id: num,
+    board: nullable(str),
+    difficulty: nullable(str),
+    bonus: { type: "boolean" },
+    goals: arr(obj({ ...jobOption, alternatives: arr(obj(jobOption)) })),
+  } as Fields,
   Named: { id: str, name: str } as Fields,
   Board: {
     faction: str,
@@ -83,6 +92,7 @@ const makeDocument = (change: (fields: SchemaFields) => void = () => {}) => {
   });
   const paths: Record<string, unknown> = {
     "/version/": { get: response(obj({ version: str, details: { type: "object" } })) },
+    "/jobs/": { get: response(obj({ weekIndex: num, endsAt: str, jobs: arr(ref("Job")) })) },
     "/icons/batch": { post: response({ type: "object", additionalProperties: nullable(str) }) },
     ...detailed("job_boards", "faction", { allOf: [ref("Named"), ref("Board")] }),
     ...detailed("recipes", "relatedSkills", ref("Recipe")),
@@ -127,6 +137,11 @@ describe("checkContract", () => {
       "/recipes/{id} itemRewards{}: the tool reads a number, the API has a string",
       "/rewards/search requiredReputation: the tool reads a number, the API has a string",
     ]);
+  });
+
+  it("reports a missing field of the live jobs", () => {
+    const document = makeDocument(({ Job }) => delete Job.bonus);
+    expect(checkContract(document)).toEqual(["/jobs jobs[].bonus: missing"]);
   });
 
   it("reports a field that can be null, unless the tool accepts null", () => {

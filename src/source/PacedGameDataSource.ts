@@ -57,6 +57,10 @@ export class PacedGameDataSource implements GameDataSource {
     return this.#paced(() => this.#inner.searchDetailed(resource, field, value));
   }
 
+  getJobs(): Promise<unknown> {
+    return this.#paced(() => this.#inner.getJobs());
+  }
+
   getOpenApiDocument(): Promise<unknown> {
     return this.#paced(() => this.#inner.getOpenApiDocument());
   }
