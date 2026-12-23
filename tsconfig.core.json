@@ -1,0 +1,9 @@
+{
+  // Checks src/core without Node and DOM types, so that it cannot use them.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src/core"],
+  "exclude": ["src/core/**/*.test.ts"]
+}
