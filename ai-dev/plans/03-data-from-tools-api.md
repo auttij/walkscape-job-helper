@@ -1,5 +1,7 @@
 # 03: Data from the tools API
 
+**Status:** Done (2026-12-23)
+
 ## Context
 
 The prototype reads the private game files. This ticket reads the same data from walkscape-tools-server, so that the tool needs only an API address and a key.
