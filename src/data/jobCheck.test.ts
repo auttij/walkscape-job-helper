@@ -46,11 +46,11 @@ describe("readLiveJobs", () => {
     const { result, lines } = await check({
       weekIndex: 9,
       endsAt: "2000-01-03T02:00:00+02:00",
-      jobs: [job(1, "pebble", 77), job(2, "unknown_thing", 1)],
+      jobs: [job(1, "pebble", 987654321), job(2, "unknown_thing", 1)],
     });
-    expect(result.week).toMatchObject({ endsAt, offers: [{ item: "pebble", board: "crater", amount: 77 }] });
+    expect(result.week).toMatchObject({ endsAt, offers: [{ item: "pebble", board: "crater", amount: 987654321 }] });
     expect(JSON.parse(lines[1]!)).toMatchObject({ level: 40, week: 9, jobIds: [2] });
-    expect(lines.join()).not.toMatch(/pebble|unknown_thing|77/);
+    expect(lines.join()).not.toMatch(/pebble|unknown_thing|987654321/);
   });
 
   it.each([
