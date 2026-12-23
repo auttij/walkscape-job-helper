@@ -32,8 +32,11 @@ export type Owned = ReadonlyMap<string, number>;
 
 export interface PlayerData {
   owned: Owned;
-  /** Export id of a faction to reputation. */
-  reputation: ReadonlyMap<string, number>;
+  /**
+   * Export id of a faction to reputation. Null if the export does not have
+   * it. It can be empty: a new player has no reputation yet.
+   */
+  reputation: ReadonlyMap<string, number> | null;
 }
 
 const entries = (value: unknown): [string, unknown][] =>
@@ -56,8 +59,12 @@ export const readExport = (data: unknown): PlayerData | null => {
       }
     }
   }
+  const factions = root.get("reputation");
+  if (typeof factions !== "object" || factions === null) {
+    return { owned, reputation: null };
+  }
   const reputation = new Map<string, number>();
-  for (const [id, value] of entries(root.get("reputation"))) {
+  for (const [id, value] of entries(factions)) {
     const amount = Number(value);
     if (Number.isFinite(amount)) reputation.set(id, Math.max(0, amount));
   }
@@ -80,7 +87,7 @@ export const isUnlocked = (
 
 export type FineFilter = "all" | "none" | "only";
 
-export const filterFine = (offers: Offer[], filter: FineFilter): Offer[] =>
+export const filterFine = <Item extends Offer>(offers: Item[], filter: FineFilter): Item[] =>
   filter === "all"
     ? offers
     : offers.filter(({ fine }) => fine === (filter === "only"));

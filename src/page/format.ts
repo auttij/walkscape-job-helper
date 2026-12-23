@@ -1,0 +1,24 @@
+import { craftedQualityName, fineName } from "../core/index.js";
+import type { Offer, OwnedVersion } from "../core/index.js";
+
+/** 1234567 as "1 234 567", with spaces that do not break. */
+export const formatNumber = (value: number): string => value.toLocaleString("en-GB").replace(/,/g, "\u00a0");
+
+/** Different amounts: "43", "43 or 108", and "3 to 10" for three or more. */
+export const formatAmounts = (amounts: number[]): string => {
+  const sorted = [...new Set(amounts)].sort((a, b) => a - b);
+  return sorted.length > 2 ? `${sorted[0]} to ${sorted.at(-1)}` : sorted.join(" or ");
+};
+
+/** Name of the version that a job asks for. */
+export const versionName = ({ quality, fine }: Pick<Offer, "quality" | "fine">): string =>
+  quality === null ? fineName(fine) : craftedQualityName(quality);
+
+/** For example "You have 12 normal, 3 good". */
+export const formatOwned = (versions: OwnedVersion[]): string => {
+  const parts = versions.map((version) => {
+    const plain = version.quality === null && !version.fine;
+    return formatNumber(version.amount) + (plain ? "" : ` ${versionName(version).toLowerCase()}`);
+  });
+  return `You have ${parts.join(", ") || "none"}`;
+};

@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   {
     // The prototype is replaced ticket by ticket, so it is not linted.
-    ignores: ["dist/**", "out/**", "data/**", "prototype/**"],
+    ignores: ["dist/**", "out/**", "data/**", "prototype/**", "playwright-report/**", "test-results/**"],
   },
   js.configs.recommended,
   tseslint.configs.recommended,
@@ -20,7 +20,7 @@ export default tseslint.config(
     rules: {
       indent: ["error", 2, { SwitchCase: 1 }],
       "linebreak-style": ["error", "unix"],
-      quotes: ["error", "double"],
+      quotes: ["error", "double", { avoidEscape: true }],
       semi: ["error", "always"],
     },
   },
@@ -31,6 +31,20 @@ export default tseslint.config(
     ignores: ["**/*.test.ts"],
     rules: {
       "no-restricted-imports": ["error", { patterns: [{ regex: "^(?!\\./)" }] }],
+    },
+  },
+  {
+    // Names from the game data and the export are shown as text, never as HTML.
+    files: ["src/page/**"],
+    languageOptions: { globals: globals.browser },
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        ...["innerHTML", "outerHTML", "insertAdjacentHTML", "setHTMLUnsafe", "write"].map((property) => ({
+          property,
+          message: "Make elements with h() from dom.ts.",
+        })),
+      ],
     },
   },
 );
