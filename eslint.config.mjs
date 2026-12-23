@@ -6,8 +6,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    // The prototype is replaced ticket by ticket, so it is not linted.
-    ignores: ["dist/**", "out/**", "data/**", "prototype/**", "playwright-report/**", "test-results/**"],
+    ignores: ["dist/**", "out/**", "data/**", "playwright-report/**", "test-results/**"],
   },
   js.configs.recommended,
   tseslint.configs.recommended,

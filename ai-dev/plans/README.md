@@ -2,7 +2,7 @@
 
 Made on 2026-12-23. Each ticket has its own context, tasks and acceptance criteria.
 
-There is a working prototype in `prototype/`: a script that reads the game data files directly and writes one HTML page. These tickets turn it into a tool that uses walkscape-tools-server.
+The first version was a prototype: a script that read the game data files directly and wrote one HTML page. Ticket 04 deleted it, and it is in the git history. These tickets make a tool that uses walkscape-tools-server.
 
 ## Part 1: a script that makes the standalone page
 

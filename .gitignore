@@ -1,10 +1,8 @@
 # Game data and built pages are IP: never commit them
 /out/
 /data/
-/prototype/weeks/
-/prototype/hidden-loot-tables.json
-/prototype/*.html
-!/prototype/template.html
+# Private files of the old prototype, which are only on the laptop
+/prototype/
 
 # Player data
 export*.json
