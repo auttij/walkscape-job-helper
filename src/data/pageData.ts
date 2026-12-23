@@ -16,6 +16,18 @@ export interface PageData {
   /** Chest id to name, for the chests in `items`. */
   chests: Record<string, string>;
   items: PageItem[];
+  /** Null if the check was not done. */
+  jobCheck: JobCheck | null;
+}
+
+/** The result of the comparison with the real jobs of one week. */
+export interface JobCheck {
+  /** Week number of `/jobs`. */
+  week: number;
+  matches: number;
+  mismatches: number;
+  /** ISO 8601. */
+  checkedAt: string;
 }
 
 export interface PageFaction {

@@ -11,6 +11,7 @@ const data = (version: string): PageData => ({
   activities: {},
   chests: {},
   items: [],
+  jobCheck: null,
 });
 
 it("puts the data in the page, with no text that can close the script", () => {

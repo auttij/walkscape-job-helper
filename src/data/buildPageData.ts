@@ -15,7 +15,8 @@ import {
 } from "./apiRows.js";
 import { fetchDetailedRows, searchRows } from "./fetchRows.js";
 import { fetchIcons } from "./icons.js";
-import type { PageData } from "./pageData.js";
+import { checkLiveJobs } from "./jobCheck.js";
+import type { PageData, PageItem } from "./pageData.js";
 
 /** Types that jobs ask for, and chests. */
 const ITEM_TYPES = ["material", "consumable", "crafted", "loot", "container"];
@@ -107,6 +108,19 @@ export const buildPageData = async (
   );
   const offers = data.boards.flatMap(boardOffers);
   const usedSources = [...sources.values()];
+  const pageItems = items.map(
+    ({ id, name, type, gearType, keywords, quality, icon }): PageItem => ({
+      id,
+      name,
+      type,
+      gearType: gearType ?? null,
+      keywords: keywords ?? [],
+      quality: type === "loot" ? quality : null,
+      icon: icons.get(icon)!,
+      source: sources.get(id)!,
+      offers: offers.filter((offer) => offer.item === id),
+    }),
+  );
 
   return {
     version: data.version,
@@ -126,16 +140,7 @@ export const buildPageData = async (
     })),
     activities: usedNames(data.activities, usedSources.flatMap((s) => s.activities.map((a) => a.activity))),
     chests: usedNames(data.items, usedSources.flatMap((s) => s.chests)),
-    items: items.map(({ id, name, type, gearType, keywords, quality, icon }) => ({
-      id,
-      name,
-      type,
-      gearType: gearType ?? null,
-      keywords: keywords ?? [],
-      quality: type === "loot" ? quality : null,
-      icon: icons.get(icon)!,
-      source: sources.get(id)!,
-      offers: offers.filter((offer) => offer.item === id),
-    })),
+    items: pageItems,
+    jobCheck: await checkLiveJobs(source, pageItems, logger, now),
   };
 };

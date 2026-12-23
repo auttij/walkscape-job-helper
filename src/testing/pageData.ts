@@ -86,6 +86,7 @@ export const makePageData = (): PageData => ({
   boards: boards.map(({ id, name, faction, difficulties }) => ({ id, name, faction, difficulties })),
   activities: { dig: "Dig a hole", dive: "Dive" },
   chests: { star_box: "Star box" },
+  jobCheck: { week: 9, matches: 12, mismatches: 0, checkedAt: "2000-01-02T03:04:05.000Z" },
   items: [
     item("star_hat", "Star hat", "loot", {
       gearType: "head",
