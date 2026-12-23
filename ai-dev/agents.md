@@ -10,6 +10,6 @@ First it is a script that makes one standalone HTML page. Later it is also a sma
 - The built page holds game data and icons. Never commit it or upload it from CI.
 - The in-game export is the player's own data. Never commit it or put it in a page. The page reads it in the browser and does not send it anywhere.
 - The tool has its own API key for the tools API. Never print or log it, never put it in a URL, and never put it in the page. It is sent only as a Bearer header.
-- Code in the calculation module has no UI code, no network calls and no file access, so that Walkscape Gear can use it later.
+- Code in the calculation module has no UI code, no network calls and no file access, so that the build script and the page can share it, and tests stay simple.
 - Write files with LF line endings.
 - Do not use the em dash character in docs.

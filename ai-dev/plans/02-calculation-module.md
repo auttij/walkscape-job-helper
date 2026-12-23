@@ -2,7 +2,7 @@
 
 ## Context
 
-In the prototype, the rules are mixed with file reading (`build.js`, `sources.js`) and with page code (`template.html`). This ticket moves them to pure TypeScript functions in `src/core/`, with tests. Walkscape Gear can use the module later.
+In the prototype, the rules are mixed with file reading (`build.js`, `sources.js`) and with page code (`template.html`). This ticket moves them to pure TypeScript functions in `src/core/`, with tests. The build script and the page both use them.
 
 ## Depends on
 
