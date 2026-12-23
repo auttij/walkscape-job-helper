@@ -88,10 +88,10 @@ describe("owned items", () => {
 
 it("remembers if the table of boards is open", () => {
   const { store, map } = makeStore();
-  expect(saved.loadJobsOpen(store)).toBe(true);
-  saved.saveJobsOpen(store, false);
-  expect(map.get("jobTab")).toBe("0");
   expect(saved.loadJobsOpen(store)).toBe(false);
+  saved.saveJobsOpen(store, true);
+  expect(map.get("jobTab")).toBe("1");
+  expect(saved.loadJobsOpen(store)).toBe(true);
 });
 
 it("works in a browser that blocks or fills its storage", () => {

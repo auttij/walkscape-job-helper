@@ -30,6 +30,7 @@ const test = base.extend<{ folder: string; requests: string[]; errors: string[] 
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (line) => line.type() === "error" && errors.push(line.text()));
     await page.goto(pathToFileURL(path.join(folder, "job-helper.html")).href);
+    await page.locator("#jobs-title").click();
     await use(page);
     expect(errors).toEqual([]);
   },
@@ -106,7 +107,7 @@ test("shows boards, chances and alternatives of an item", async ({ page }) => {
   await expect(lamp).toBeFocused();
   await expect(page.locator(".from")).toHaveText("Made with: Glasswork");
   await expect(page.locator(".det tbody tr").first().locator("td")).toHaveText([
-    "Crater", "Easy", "Normal", "75 %", "2", "1 good, 1 great",
+    "Crater", "Easy", "Normal", "2", "75 %", "1 good, 1 great",
   ]);
   await lamp.click();
   await expect(page.locator(".det")).toHaveCount(0);
@@ -237,6 +238,7 @@ test("uses the defaults if the saved values are broken", async ({ page }) => {
   });
   await page.reload();
   await expect(count(page)).toHaveText("4 of 4 items");
+  await page.locator("#jobs-title").click();
   await expect(board(page, "Crater")).toBeChecked();
 });
 
@@ -311,8 +313,12 @@ for (const colorScheme of ["light", "dark"] as const) {
       await importExport(page);
       await page.getByRole("button", { name: /^Lamp/ }).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      // The amount must not need scrolling: "11" that is cut off looks like "1".
+      const amount = await page.locator(".det tbody tr").first().locator("td").nth(3).boundingBox();
+      const details = await page.locator(".det").boundingBox();
+      expect(amount!.x + amount!.width).toBeLessThanOrEqual(details!.x + details!.width);
       const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      expect(background).toBe(colorScheme === "light" ? "rgb(255, 255, 255)" : "rgb(27, 18, 12)");
+      expect(background).toBe(colorScheme === "light" ? "rgb(217, 180, 131)" : "rgb(35, 21, 12)");
     });
   }
 }

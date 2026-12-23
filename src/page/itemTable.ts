@@ -118,8 +118,8 @@ const details = ({ item, offers }: ItemRow, comparison: Comparison | null): HTML
     "Board",
     "Job",
     versions && "Version",
-    chances && "Chance",
     "Amount",
+    chances && "Chance",
     crafted && "Or hand in",
     comparison && "You can do",
   ].filter((heading) => typeof heading === "string");
@@ -131,12 +131,12 @@ const details = ({ item, offers }: ItemRow, comparison: Comparison | null): HTML
       h("td", {}, offers[index - 1]?.board === offer.board ? "" : offer.boardName),
       h("td", {}, DIFFICULTY_NAMES[offer.column]! + (offer.bonus ? ", bonus" : "")),
       versions && h("td", {}, qualityLabel(offer)),
-      chances && h("td", {}, `${Math.round(offer.chance * 100)} %`),
       h("td", {}, h("b", {}, String(offer.amount))),
+      chances && h("td", {}, `${Math.round(offer.chance * 100)} %`),
       crafted &&
         h(
           "td",
-          {},
+          { class: "hand-in" },
           offer.alternatives
             .map(({ quality, amount }) => `${amount} ${craftedQualityName(quality).toLowerCase()}`)
             .join(", "),

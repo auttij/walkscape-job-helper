@@ -135,7 +135,7 @@ export const removeOwned = (store: Store | null): void => {
   }
 };
 
-export const loadJobsOpen = (store: Store | null): boolean => read(store, "jobTab") !== 0;
+export const loadJobsOpen = (store: Store | null): boolean => read(store, "jobTab") === 1;
 
 export const saveJobsOpen = (store: Store | null, open: boolean): void => {
   write(store, "jobTab", open ? 1 : 0);
