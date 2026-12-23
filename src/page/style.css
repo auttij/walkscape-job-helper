@@ -377,6 +377,9 @@ td {
 .main > thead th:first-child {
   width: 28%;
 }
+.main.compact > thead th:first-child {
+  width: 60%;
+}
 .main > tbody > .r > td:first-child,
 .main > thead th:first-child {
   padding-left: 0;
@@ -426,6 +429,9 @@ td {
 }
 .a b {
   font-weight: 700;
+}
+.compact .a b {
+  margin-left: auto;
 }
 .q {
   white-space: nowrap;
@@ -558,6 +564,21 @@ td {
   }
   .br label {
     grid-column: 1/-1;
+  }
+}
+@media (max-width: 1240px) {
+  .main.compact > tbody > .r {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .main.compact > tbody > .r > td:first-child {
+    grid-column: auto;
+  }
+  .main.compact > tbody > .r > td:last-child {
+    padding-right: 0;
+  }
+  .main.compact > tbody > .r > td:not(:first-child)::before {
+    content: none;
   }
 }
 @media (max-width: 480px) {

@@ -242,11 +242,31 @@ test("uses the defaults if the saved values are broken", async ({ page }) => {
   await expect(board(page, "Crater")).toBeChecked();
 });
 
+test("has a compact layout, by default on a narrow screen only", async ({ page }) => {
+  const layout = page.getByLabel("Layout");
+  await page.setViewportSize({ width: 1400, height: 800 });
+  await expect(layout).toHaveValue("split");
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(layout).toHaveValue("compact");
+  await expect(item(page, "Moon pebble").locator("td")).toHaveCount(2);
+  await expect(item(page, "Moon pebble").locator(".a")).toHaveText(["Normal10 to 40", "Fine5 to 20"]);
+
+  // A choice counts for each width.
+  await layout.selectOption("split");
+  await expect(item(page, "Moon pebble").locator("[data-l=Easy]")).toBeVisible();
+  await expectSameAfterReload(page);
+  await layout.selectOption("compact");
+  await page.setViewportSize({ width: 1400, height: 800 });
+  await expect(layout).toHaveValue("compact");
+  await expectSameAfterReload(page);
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
-  for (const width of [375, 1000, 1400]) {
-    test(`fits a ${width} px screen in the ${colorScheme} theme`, async ({ page }) => {
+  for (const [width, layout] of [[375, "compact"], [375, "split"], [1000, "split"], [1000, "compact"], [1400, "split"]] as const) {
+    test(`fits a ${width} px screen in the ${colorScheme} theme, ${layout} layout`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width, height: 800 });
+      await page.getByLabel("Layout").selectOption(layout);
       await importExport(page);
       await page.getByRole("button", { name: /^Lamp/ }).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

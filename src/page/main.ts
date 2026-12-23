@@ -1,11 +1,11 @@
-import { filterFine, itemVersionIds, readExport } from "../core/index.js";
+import { DIFFICULTY_NAMES, filterFine, itemVersionIds, readExport } from "../core/index.js";
 import type { FineFilter } from "../core/index.js";
 import type { PageData } from "../data/pageData.js";
 import { byId, h } from "./dom.js";
 import { jobCheckText } from "./format.js";
 import { groupRows } from "./groups.js";
 import { itemTable, statusMark } from "./itemTable.js";
-import type { ItemRow } from "./itemTable.js";
+import type { AmountColumn, ItemRow } from "./itemTable.js";
 import { makeJobsPanel } from "./jobsPanel.js";
 import { bonusOnlyBoards, isJobShown, makeModel } from "./model.js";
 import * as saved from "./saved.js";
@@ -31,6 +31,7 @@ const open = new Set<string>();
 const search = byId("search", HTMLInputElement);
 const groupBy = byId("group-by", HTMLSelectElement);
 const fine = byId("fine", HTMLSelectElement);
+const layout = byId("layout", HTMLSelectElement);
 const status = byId("status", HTMLSelectElement);
 const plenty = byId("plenty", HTMLInputElement);
 const jobs = byId("jobs", HTMLDetailsElement);
@@ -38,6 +39,8 @@ const exportPanel = byId("exp", HTMLDetailsElement);
 const exportText = byId("export-text", HTMLTextAreaElement);
 const message = byId("msg", HTMLElement);
 const results = byId("out", HTMLElement);
+/** The width where style.css changes to the layout of a narrow screen. */
+const narrow = window.matchMedia("(max-width: 880px)");
 
 const jobsPanel = makeJobsPanel(model, selection, () => {
   saved.saveSelection(store, selection);
@@ -71,7 +74,14 @@ const filterByStatus = (rows: ItemRow[], comparison: Comparison): ItemRow[] => {
   });
 };
 
-const drawResults = (rows: ItemRow[], columns: number[], comparison: Comparison | null) => {
+const amountColumns = (difficulties: number[], compact: boolean): AmountColumn[] =>
+  compact
+    ? [{ name: "All difficulties", difficulties }]
+    : difficulties.map((difficulty) => ({ name: DIFFICULTY_NAMES[difficulty]!, difficulties: [difficulty] }));
+
+const drawResults = (rows: ItemRow[], difficulties: number[], comparison: Comparison | null) => {
+  const compact = layout.value === "compact";
+  const options = { columns: amountColumns(difficulties, compact), compact, comparison, open };
   const links: HTMLElement[] = [];
   const link = (id: string, name: string, count: number) =>
     links.push(h("a", { href: `#${id}` }, `${name} `, h("b", {}, String(count))));
@@ -84,7 +94,7 @@ const drawResults = (rows: ItemRow[], columns: number[], comparison: Comparison 
       if (!group.oneLink) link(partId, part.name, part.rows.length);
       return [
         h("h3", { id: partId }, `${part.name} `, h("span", {}, String(part.rows.length))),
-        itemTable(part.rows, `${group.name}/${part.name}`, { columns, comparison, open }),
+        itemTable(part.rows, `${group.name}/${part.name}`, options),
       ];
     });
     return h("section", { id }, h("h2", {}, group.name), ...parts);
@@ -95,6 +105,7 @@ const drawResults = (rows: ItemRow[], columns: number[], comparison: Comparison 
 
 function draw(): void {
   const comparison = owned && { owned, plenty: filters.plenty };
+  layout.value = filters.layout ?? (narrow.matches ? "compact" : "split");
   jobsPanel.update();
   byId("jobs-title", HTMLElement).textContent = jobsPanel.summary();
   byId("export-title", HTMLElement).textContent = owned
@@ -107,7 +118,7 @@ function draw(): void {
 
   const shownJobs = model.jobs.filter((job) => isJobShown(selection, job));
   const shownKeys = new Set(shownJobs.map(({ key }) => key));
-  const columns = [...new Set(shownJobs.map(({ column }) => column))].sort((a, b) => a - b);
+  const difficulties = [...new Set(shownJobs.map(({ column }) => column))].sort((a, b) => a - b);
   const searched = filters.search.trim().toLowerCase();
   const matches = model.items
     .filter(({ name }) => name.toLowerCase().includes(searched))
@@ -118,10 +129,10 @@ function draw(): void {
     .filter(({ offers }) => offers.length);
   const rows = comparison ? filterByStatus(matches, comparison) : matches;
 
-  drawResults(rows, columns, comparison);
+  drawResults(rows, difficulties, comparison);
   byId("count", HTMLElement).textContent = rows.length
     ? `${rows.length} of ${model.items.length} items`
-    : columns.length
+    : difficulties.length
       ? "No items match. Clear the search or a filter."
       : "No jobs are selected. Turn on a board and a difficulty.";
 }
@@ -140,6 +151,8 @@ const setUpFilters = () => {
   onInput(search, () => (filters.search = search.value));
   onInput(groupBy, () => (filters.groupBy = groupBy.value === "skill" ? "skill" : "type"));
   onInput(fine, () => (filters.fine = fine.value as FineFilter));
+  onInput(layout, () => (filters.layout = layout.value === "compact" ? "compact" : "split"));
+  narrow.addEventListener("change", draw);
   onInput(status, () => (filters.status = status.value as saved.StatusFilter));
   onInput(plenty, () => (filters.plenty = saved.readPlenty(plenty.value)));
 };

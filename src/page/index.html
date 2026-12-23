@@ -25,6 +25,10 @@
         <option value="none">Normal only</option>
         <option value="only">Fine only</option>
       </select></label>
+      <label>Layout<select id="layout">
+        <option value="split">By difficulty</option>
+        <option value="compact">Compact</option>
+      </select></label>
       <label class="mine" hidden>What I have<select id="status"></select></label>
       <label class="mine" hidden>Plenty, times<input type="number" id="plenty" min="2" max="999" inputmode="numeric"></label>
     </div>
@@ -58,6 +62,7 @@
     <ul>
       <li>Boards and difficulties: yellow jobs are shown. Select a job to turn it on or off, or select a difficulty name to change the full column. The checkbox turns a full board on or off and keeps its difficulty choices. A job with a level, such as "Level 3", is locked until your faction level is high enough.</li>
       <li>Your export sets the reputation. You can change the reputation or the level to see what a different level gives.</li>
+      <li>The compact layout has one amount for all difficulties that are turned on. Open an item to see each job. A narrow screen starts with this layout.</li>
       <li>An empty cell means that no job of that difficulty asks for the item.</li>
       <li>Two amounts, such as "43 or 108", come from different boards, or from normal and bonus easy jobs. Three or more show as a range.</li>
       <li>Crafted gear: the job picks one quality, and the amount is for that quality. You can hand in a higher quality instead, usually in a smaller amount. Open the item to see these.</li>

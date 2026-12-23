@@ -21,9 +21,16 @@ export interface ItemRow {
   offers: OfferView[];
 }
 
-export interface TableOptions {
+/** A column of amounts. */
+export interface AmountColumn {
+  name: string;
   /** Indexes in `DIFFICULTY_NAMES`. */
-  columns: number[];
+  difficulties: number[];
+}
+
+export interface TableOptions {
+  columns: AmountColumn[];
+  compact: boolean;
   /** Null if the player has not loaded an export. */
   comparison: Comparison | null;
   /** Row ids of the open items. */
@@ -53,8 +60,8 @@ const byVersion = (offers: OfferView[]): OfferView[][] => {
   return [...versions].sort(([a], [b]) => a - b).map(([, group]) => group);
 };
 
-const amountCell = (item: ItemView, offers: OfferView[], column: number, comparison: Comparison | null) => {
-  const label = { "data-l": DIFFICULTY_NAMES[column]! };
+const amountCell = (item: ItemView, offers: OfferView[], name: string, comparison: Comparison | null) => {
+  const label = { "data-l": name };
   if (!offers.length) return h("td", { ...label, class: "x" });
 
   const versions = byVersion(offers);
@@ -161,14 +168,14 @@ const itemButton = ({ item, offers }: ItemRow, id: string, { comparison, open }:
 
 /** `part` makes the row ids unique: an item can be in more than one table. */
 export const itemTable = (rows: ItemRow[], part: string, options: TableOptions): HTMLElement => {
-  const { columns, comparison, open } = options;
+  const { columns, compact, comparison, open } = options;
   const body = rows.flatMap((row) => {
     const id = `${part}/${row.item.id}`;
-    const cells = columns.map((column) =>
+    const cells = columns.map(({ name, difficulties }) =>
       amountCell(
         row.item,
-        row.offers.filter((offer) => offer.column === column),
-        column,
+        row.offers.filter((offer) => difficulties.includes(offer.column)),
+        name,
         comparison,
       ),
     );
@@ -179,10 +186,10 @@ export const itemTable = (rows: ItemRow[], part: string, options: TableOptions):
       h("tr", { class: "det" }, h("td", { colspan: columns.length + 1 }, ...details(row, comparison))),
     ];
   });
-  const headings = ["Item", ...columns.map((column) => DIFFICULTY_NAMES[column]!)];
+  const headings = ["Item", ...columns.map(({ name }) => name)];
   return h(
     "table",
-    { class: "main" },
+    { class: compact ? "main compact" : "main" },
     h("thead", {}, h("tr", {}, ...headings.map((heading) => h("th", {}, heading)))),
     h("tbody", {}, ...body),
   );

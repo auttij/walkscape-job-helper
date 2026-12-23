@@ -11,7 +11,12 @@ export type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export const STATUS_FILTERS = ["", "0", "1", "2", "3", "e"] as const;
 export type StatusFilter = (typeof STATUS_FILTERS)[number];
 
+/** An amount for each difficulty, or one for all of them. */
+export type Layout = "split" | "compact";
+
 export interface Filters {
+  /** Null if the player did not choose one: then the screen width decides. */
+  layout: Layout | null;
   search: string;
   groupBy: GroupBy;
   fine: FineFilter;
@@ -74,7 +79,9 @@ export const loadFilters = (store: Store | null): Filters => {
   const fields: Fields = fieldsOf(read(store, "jobItems")) ?? new Map();
   const search = fields.get("s");
   const fine = (["all", "none", "only"] as const).find((key) => FINE_VALUES[key] === fields.get("f"));
+  const layout = fields.get("l");
   return {
+    layout: layout === "split" || layout === "compact" ? layout : null,
     search: typeof search === "string" ? search : "",
     groupBy: fields.get("g") === "skill" ? "skill" : "type",
     fine: fine ?? "all",
@@ -85,6 +92,7 @@ export const loadFilters = (store: Store | null): Filters => {
 
 export const saveFilters = (store: Store | null, filters: Filters): boolean =>
   write(store, "jobItems", {
+    l: filters.layout,
     s: filters.search,
     g: filters.groupBy,
     f: FINE_VALUES[filters.fine],
