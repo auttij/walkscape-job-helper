@@ -1,5 +1,7 @@
 # 04: Standalone page
 
+**Status:** Done (2026-12-23)
+
 ## Context
 
 `npm run build:page` makes one HTML file that works without a server: all data, icons, styles and code are inside. It replaces the prototype page, with the same features.
