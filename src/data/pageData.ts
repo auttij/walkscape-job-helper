@@ -18,6 +18,14 @@ export interface PageData {
   items: PageItem[];
   /** Null if the check was not done. */
   jobCheck: JobCheck | null;
+  /** The real jobs of the week of the build. Null if there were none. */
+  week: PageWeek | null;
+}
+
+export interface PageWeek {
+  /** ISO 8601. The jobs are out of date from this time. */
+  endsAt: string;
+  offers: Offer[];
 }
 
 /** The result of the comparison with the real jobs of one week. */

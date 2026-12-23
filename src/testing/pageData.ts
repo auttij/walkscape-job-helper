@@ -1,5 +1,5 @@
 import { boardOffers } from "../core/index.js";
-import type { ItemSource, JobBoard, JobBoardDifficulty, JobBoardGoal } from "../core/index.js";
+import type { ItemSource, JobBoard, JobBoardDifficulty, JobBoardGoal, Offer } from "../core/index.js";
 import type { PageData, PageItem } from "../data/pageData.js";
 
 // All items, boards and values are made up.
@@ -74,6 +74,15 @@ const item = (id: string, name: string, type: string, part: Partial<PageItem>): 
   ...part,
 });
 
+const liveOffer = (part: Pick<Offer, "board" | "difficulty" | "item" | "amount"> & Partial<Offer>): Offer => ({
+  bonus: false,
+  quality: null,
+  fine: false,
+  chance: 1,
+  alternatives: [],
+  ...part,
+});
+
 /** Data with two factions, three boards and four items. */
 export const makePageData = (): PageData => ({
   version: "test-1",
@@ -87,6 +96,15 @@ export const makePageData = (): PageData => ({
   activities: { dig: "Dig a hole", dive: "Dive" },
   chests: { star_box: "Star box" },
   jobCheck: { week: 9, matches: 12, mismatches: 0, checkedAt: "2000-01-02T03:04:05.000Z" },
+  week: {
+    // The tests of the page use the real time, so the week must not end.
+    endsAt: "2999-01-03T00:00:00.000Z",
+    offers: [
+      liveOffer({ board: "dune", difficulty: "mediocre", item: "pebble", amount: 30 }),
+      liveOffer({ board: "crater", difficulty: "easy", item: "pebble", amount: 5, fine: true }),
+      liveOffer({ board: "crater", difficulty: "hard", item: "lamp", amount: 4, quality: "uncommon" }),
+    ],
+  },
   items: [
     item("star_hat", "Star hat", "loot", {
       gearType: "head",
