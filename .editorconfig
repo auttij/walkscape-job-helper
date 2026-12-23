@@ -1,0 +1,6 @@
+# Editors that read this file save with LF, so new CRLF files are not made.
+root = true
+
+[*]
+end_of_line = lf
+charset = utf-8

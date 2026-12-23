@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job board items</title>
+<meta name="claude:search" content="Reference of every item that the WalkScape job boards can ask for, grouped by item type or by the skill that gives them, with loot gear by chest or activity. Paste a game export to see which jobs you have enough items for. Set your reputation level for each faction, choose boards and difficulties in a table, filter by fine or name, and open an item to see exact amounts and qualities per board. Tables with pixel item icons under a wood-brown header. Also: job goals list, job requirements lookup.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b120c);--ink:light-dark(#24160d,#f6ebe0);--soft:light-dark(#6a5546,#c3ab98);--line:light-dark(#e3d8ce,#443023);--wood:light-dark(#5d3519,#3c2110);--open:light-dark(#f6efe8,#281a11);--pin:#ffcb3d;--slot:light-dark(#efe5db,#35241a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Montserrat,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--wood);color:#fff;padding-block:28px 20px}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:800;margin:0 0 8px}
+header p{margin:0 0 20px;max-width:66ch;color:#f3e2d3}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.ctl label{display:grid;gap:4px;font-size:14px;flex:1 1 150px}
+.ctl input[type=search],select{font:inherit;font-size:16px;height:44px;padding:0 10px;border:0;border-radius:6px;background:#fff;color:#24160d;width:100%;color-scheme:light}
+.ctl input[type=number]{font:inherit;height:44px;padding:0 10px;border:0;border-radius:6px;background:#fff;color:#24160d;width:100%;color-scheme:light}
+.pan{margin-top:16px;background:#0003;border-radius:6px;padding:0 14px}
+#tab{padding-bottom:14px}#tab .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:0 20px;border-top:1px solid #fff3;padding-block:6px}
+#tab .hd{border:0;font-size:14px;padding:0}
+.fi{display:grid;grid-template-columns:28px minmax(0,1fr) 92px 112px;gap:10px;align-items:center;align-self:start;min-height:44px}.fi img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}.fi strong{line-height:1.2}
+.fi select{font:inherit;font-size:16px;height:40px;padding:0 6px}.ctl input[type=number].rp,.rp{font:inherit;height:40px;padding:0 8px;border:0;border-radius:6px;background:#fff;color:#24160d;width:100%;color-scheme:light;-moz-appearance:textfield}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:4px;margin-block:2px}
+.br button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 6px;border:0;border-radius:4px;background:#fff2;color:#fff;cursor:pointer}
+.br label,.ctl .br label{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:700;line-height:1.2;cursor:pointer}.br input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--pin)}.br.dim button,.br.dim label{opacity:.45}.br button:hover:enabled{text-decoration:underline}
+.br [aria-pressed=true]{background:var(--pin);color:#24160d}.br button:disabled:not([aria-pressed=true]){background:none;color:#e0c9b8;font-weight:500}.br button:disabled{cursor:default}
+#exp summary,#jobs summary{cursor:pointer;min-height:44px;padding-block:10px;font-weight:700}
+#exp textarea{display:block;width:100%;height:96px;font:14px/1.4 ui-monospace,monospace;padding:10px;border:0;border-radius:6px;background:#fff;color:#24160d;color-scheme:light}
+#exp p{margin:0 0 10px;font-size:14px}.btn{display:flex;gap:10px;padding-block:10px 14px;flex-wrap:wrap}
+button.b{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--pin);color:#24160d;cursor:pointer}button.b.alt{background:#fff}
+[hidden]{display:none!important}
+.k0{--t:light-dark(#ffd3cd,#6b211a);--k:light-dark(#b3261e,#ff9a8f)}.k1{--t:light-dark(#ffe3a3,#654300);--k:light-dark(#8a5a00,#f0b954)}.k2{--t:light-dark(#cbe2ff,#1b4270);--k:light-dark(#1f62ad,#86bdf5)}.k3{--t:light-dark(#c3ecc2,#1d5224);--k:light-dark(#24762b,#7fd486)}
+.m{color:var(--k);font-weight:800;display:inline-block;width:1.1em;text-align:center}
+.st{color:var(--k);font-weight:700}
+.a[class*=" k"],.main>tbody>.r>td[class*=k],.det td[class*=k]{background:var(--t)}
+.own .a{max-width:none;padding:2px 8px}.own .a .m,.det td[class*=k] .st{color:inherit}
+.own .main>tbody>.r>td:not(:first-child){padding:6px 0;border-left:4px solid var(--bg)}
+#key .m{background:var(--t);color:inherit;width:1.7em;border-radius:3px}
+#key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:8px 0 0}
+:focus-visible{outline:3px solid var(--pin);outline-offset:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding-block:14px}
+nav a{flex:none;color:var(--ink);background:var(--slot);text-decoration:none;font-size:14px;padding:11px 14px;border-radius:6px;min-height:44px}
+nav b{color:var(--soft);font-weight:500}
+#n{margin:0;color:var(--soft);font-size:14px}
+h2{font-size:28px;line-height:1.1;font-weight:800;margin:36px 0 0}
+h3{font-size:18px;font-weight:700;margin:22px 0 4px}h3 span{color:var(--soft);font-weight:500}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:start;font-size:13px;font-weight:500;color:var(--soft);padding:6px 8px}
+td{border-top:1px solid var(--line);padding:8px;vertical-align:top;font-size:14px;font-variant-numeric:tabular-nums}
+.main>thead th:first-child{width:28%}.main>tbody>.r>td:first-child,.main>thead th:first-child{padding-left:0}
+.it{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:44px}
+.it:focus-visible{outline:3px solid var(--pin)}
+.it img{width:44px;height:44px;padding:6px;background:var(--slot);border-radius:6px;image-rendering:pixelated}
+.it strong{display:block;font-size:15px;line-height:1.25}.it:hover strong{text-decoration:underline}
+.it small{font-size:13px;color:var(--soft);line-height:1.35;display:block}
+.a{display:flex;gap:6px;justify-content:space-between;max-width:190px;white-space:nowrap}.a b{font-weight:700}
+.q{white-space:nowrap}.q::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--c)}
+.common{--c:#9a9a9a}.uncommon{--c:#3f9f46}.rare{--c:#2f7fd6}.epic{--c:#9a4bd0}.legendary{--c:#ea8a14}.fine{--c:var(--pin)}
+.det>td{background:var(--open);padding:12px;border-top:0}
+.from{margin:0 0 6px;padding-inline:8px;font-size:14px;max-width:90ch}.from b{font-weight:700}
+.scroll{overflow-x:auto}.det table{table-layout:auto}.det table:has(th:nth-child(7)){min-width:600px}.det table td,.det table th{padding:5px 8px;font-size:13px}
+.how{border-top:1px solid var(--line);margin-top:48px;padding-block:8px 56px}
+.how ul{padding-left:20px;max-width:72ch}.how li{margin-block:6px}
+@media(max-width:1240px){.main,.main>tbody{display:block}.main>thead{display:none}.main>tbody>.r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding-block:8px}.main>tbody>.r>td{border:0;padding:4px 14px 4px 0}.main>tbody>.r>td:first-child{grid-column:1/-1}.main>tbody>.r>td:not(:first-child)::before{content:attr(data-l);display:block;color:var(--soft);font-size:13px}.own .main>tbody>.r{row-gap:4px}.own .main>tbody>.r>td:not(:first-child)::before{padding-inline:8px;color:inherit}.main>tbody>.r>.x{visibility:hidden}.main>tbody>.det,.main>tbody>.det>td{display:block}}
+@media(max-width:880px){.main>tbody>.r{grid-template-columns:repeat(2,minmax(0,1fr))}.main>tbody>.r>.x{display:none}#tab .f{grid-template-columns:minmax(0,1fr)}.hd .fi,.hd .br span{display:none}.br{grid-template-columns:repeat(4,minmax(0,1fr))}.br label{grid-column:1/-1}}
+@media(max-width:480px){.fi{grid-template-columns:28px minmax(0,1fr) 80px 104px;gap:6px}.br button{font-size:13px;padding:0 2px}}
+</style></head><body>
+<header><div class="in"><h1>Job board items</h1>
+<p>Every item that a WalkScape job board can ask for, with the possible amounts for each difficulty. Select an item for the exact amounts on each board.</p>
+<div class="ctl">
+<label>Search<input type="search" id="s" placeholder="Item name"></label>
+<label>Group by<select id="g"><option value="type">Item type</option><option value="skill">Source skill</option></select></label>
+<label>Fine items<select id="f"><option value="">Normal and fine</option><option value="no">No fines</option><option value="only">Fine only</option></select></label>
+<label class="mine" hidden>What I have<select id="h"></select></label>
+<label class="mine" hidden>Plenty, times<input type="number" id="t" min="2" max="999" value="5" inputmode="numeric"></label>
+</div>
+<details id="jobs" class="pan" open><summary id="jsum">Boards and difficulties</summary>
+<div class="btn"><button class="b alt" id="all" type="button">Turn everything on</button><button class="b alt" id="none" type="button">Turn all boards off</button></div>
+<div id="tab"></div></details>
+<details id="exp" class="pan"><summary id="sum">Compare with my items</summary>
+<p>Paste your in-game export here. It stays in this browser and is not sent anywhere. It also sets your faction reputation. Inventory and bank count, equipped gear does not.</p>
+<textarea id="x" aria-label="Game export" spellcheck="false" autocomplete="off" placeholder='{"name": ...'></textarea>
+<p id="msg" role="status"></p>
+<div class="btn"><button class="b" id="load" type="button">Compare</button><button class="b alt mine" id="clear" type="button" hidden>Remove my data</button></div></details></div></header>
+<main class="in"><nav id="nav" aria-label="Groups"></nav><p id="n" aria-live="polite"></p><p id="key" class="mine" hidden></p><div id="out"></div>
+<section class="how"><h2>How to read the amounts</h2><ul>
+<li>Boards and difficulties: yellow jobs are shown. Select a job to turn it on or off, or select a difficulty name to change the full column. The checkbox turns a full board on or off and keeps its difficulty choices. A job with a level, such as "Level 3", is locked until your faction level is high enough.</li>
+<li>Your export sets the reputation. You can change the reputation or the level to see what a different level gives.</li>
+<li>An empty cell means that no job of that difficulty asks for the item.</li>
+<li>Two amounts, such as "43 or 108", come from different boards, or from normal and bonus easy jobs. Three or more show as a range.</li>
+<li>Crafted gear: the job picks one quality, and the amount is for that quality. You can hand in a higher quality instead, usually in a smaller amount. Open the item to see these.</li>
+<li>Looted gear always has its own fixed quality, so only the amount changes.</li>
+<li>Fine means that the job asks for the fine version of the item.</li>
+<li>With your export, each colour and mark shows how many times you can do the job with the items you have. The items are not reserved, so two jobs can count the same items.</li>
+<li>For crafted gear, higher qualities up to perfect also count, but one job is not filled with a mix of qualities. Eternal does not count, because no job in the live data accepts it. Fine and normal items count separately.</li>
+<li>Skill groups: an item that you make is in the group of its recipe skill. An item that you gather is in the group of each skill that is a good source: at least 25 % of the best yield per step, or three or more activities. Yields are for base stats.</li>
+<li>Loot gear has its own groups, by chest or activity. Open an item to see all its recipes, activities and chests. Shops are not listed.</li>
+</ul><h3>Where the amounts come from</h3><ul>
+<li>The game data has no amounts. It has a value for each item and a target value for each difficulty. The amount is the job value divided by the item value, rounded, and at least 1.</li>
+<li>The job value is the target value, plus 20 for each guaranteed reputation reward, plus 30 for a bonus easy job.</li>
+<li>This rule was worked out from real jobs. It gives the correct amount for all 760 jobs in the five weeks from 2026-11-23 to 2026-12-27.</li>
+<li>Halfling Campgrounds and Blackspell Harbour show only bonus easy jobs, because all their easy jobs in the same five weeks were bonus jobs.</li>
+<li>Game data from 2026-12-19. This page does not update itself.</li>
+</ul></section></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const Q=['common','uncommon','rare','epic','legendary'],CQ=['Normal','Good','Great','Excellent','Perfect'],cap=s=>s[0].toUpperCase()+s.slice(1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DF=['Easy','Medium','Hard','Extreme'];
+const F=['s','g','f','h','t'],open=new Set();
+let own=null;
+// rep: faction -> reputation (none set = highest level). off: "board-difficulty" jobs turned off. hid: boards turned off
+let rep={},off=new Set(),hid=new Set();
+const facOf=D.boards.map((_,b)=>D.fac.find(f=>f.b.includes(b)));
+const repOf=f=>rep[f.k]??f.l.at(-1),level=f=>f.l.filter(x=>repOf(f)>=x).length;
+const unlocked=(b,d)=>D.lv[b][d]!==null&&level(facOf[b])>=D.lv[b][d],want=(b,d)=>unlocked(b,d)&&!off.has(b+'-'+d),on=(b,d)=>want(b,d)&&!hid.has(b);
+const cells=()=>D.lv.flatMap((l,x)=>l.map((_,y)=>[x,y])).filter(c=>unlocked(...c));
+try{const o=JSON.parse(localStorage.jobItems||'{}');if(o.f===true)o.f='only';if(o.f===false)o.f='';F.forEach(k=>{if(k in o&&k!=='h')$(k).value=o[k]});$('h').dataset.v=o.h||'';own=JSON.parse(localStorage.jobOwn||'null');rep=JSON.parse(localStorage.jobRep||'{}');const p=JSON.parse(localStorage.jobPick||'{}');off=new Set(p.off);hid=new Set(p.hid);delete localStorage.jobOff;if(localStorage.jobTab==='0')$('jobs').open=false}catch{}
+$('tab').innerHTML='<div class="f hd"><div class="fi"><span></span><span>Faction</span><span>Reputation</span><span>Level</span></div><div class="br"><span></span>'+DF.map((x,d)=>`<button type="button" class="col" data-d="${d}">${x}</button>`).join('')+'</div></div>'+
+  D.fac.map((f,i)=>`<div class="f"><div class="fi"><img src="${f.i}" alt=""><strong>${esc(f.n)}</strong><input class="rp" type="number" min="0" step="any" id="rep-${f.k}" data-f="${i}" aria-label="${esc(f.n)} reputation"><select id="lvl-${f.k}" data-f="${i}" aria-label="${esc(f.n)} level">${[0,...f.l].map((_,l)=>`<option value="${l}">Level ${l}</option>`).join('')}</select></div><div>${f.b.map(b=>`<div class="br"><label><input type="checkbox" id="board-${b}" data-board="${b}">${esc(D.boards[b])}</label>${DF.map((x,d)=>D.lv[b][d]===null?'<span></span>':`<button type="button" data-b="${b}" data-d="${d}" aria-label="${esc(D.boards[b])}, ${x}"></button>`).join('')}</div>`).join('')}</div></div>`).join('');
+const paint=()=>{D.fac.forEach(f=>{const r=$('rep-'+f.k);if(document.activeElement!==r)r.value=repOf(f);$('lvl-'+f.k).value=level(f)});
+  document.querySelectorAll('.br [data-b][data-d]').forEach(e=>{const b=+e.dataset.b,d=+e.dataset.d,u=unlocked(b,d);e.disabled=!u||hid.has(b);e.setAttribute('aria-pressed',want(b,d));e.textContent=u?(want(b,d)?'✓':'Off'):'Level '+D.lv[b][d]});
+  document.querySelectorAll('[data-board]').forEach(e=>{const h=hid.has(+e.dataset.board);e.checked=!h;e.closest('.br').classList.toggle('dim',h)});
+  const a=cells();$('jsum').textContent='Boards and difficulties: '+a.filter(c=>on(...c)).length+' of '+a.length+' unlocked shown';
+  try{localStorage.jobRep=JSON.stringify(rep);localStorage.jobPick=JSON.stringify({off:[...off],hid:[...hid]})}catch{}};
+const flip=(cs,to=!cs.every(c=>want(...c)))=>{cs.forEach(([b,d])=>to?off.delete(b+'-'+d):off.add(b+'-'+d));draw()};
+$('tab').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=+t.dataset.d;flip(t.dataset.b?[[+t.dataset.b,d]]:cells().filter(c=>c[1]===d&&!hid.has(c[0])))});
+$('tab').addEventListener('input',e=>{const b=e.target.dataset.board;if(b!==undefined){e.target.checked?hid.delete(+b):hid.add(+b);draw();return}
+  const f=D.fac[e.target.dataset.f];if(!f)return;if(e.target.tagName==='SELECT')rep[f.k]=+e.target.value?f.l[e.target.value-1]:0;else rep[f.k]=Math.max(0,+e.target.value||0);draw()});
+$('tab').addEventListener('focusout',()=>setTimeout(paint));
+$('all').addEventListener('click',()=>{hid.clear();off.clear();draw()});$('none').addEventListener('click',()=>{D.boards.forEach((_,b)=>hid.add(b));draw()});
+$('jobs').addEventListener('toggle',()=>{try{localStorage.jobTab=$('jobs').open?'1':'0'}catch{}});
+// own: item id with quality or fine suffix -> amount, only for items on this page
+const num=n=>n.toLocaleString('en-GB').replace(/,/g,' ');
+const stock=(it,o)=>o[3]?own[it.k+'_fine']||0:o[4]<0?own[it.k]||0:own[it.k+'_'+Q[o[4]]]||0;
+const times=(it,o)=>Math.floor(stock(it,o)/o[6])+o[7].reduce((a,[q,n])=>a+Math.floor((own[it.k+'_'+Q[q]]||0)/n),0);
+const goal=()=>Math.max(2,Math.floor(+$('t').value)||5);
+const state=ks=>{const lo=Math.min(...ks);return lo>=goal()?3:lo?2:Math.max(...ks)?1:0};
+const ST=()=>[['✕','Need more','not enough for any job'],['◐','Some jobs','enough for some jobs, not all'],['✓','Barely enough','every job 1 to '+(goal()-1)+' times'],['★','Plenty','every job '+goal()+' times or more']];
+const mark=ks=>{const s=state(ks),x=ST()[s];return `<span class="m k${s}" title="${x[1]}: ${x[2]}" aria-label="${x[1]}">${x[0]}</span>`};
+// only the versions that the visible jobs ask for
+const has=(it,rows)=>{const crafted=it.o[0][4]>=0,p=crafted?Q.map((q,i)=>own[it.k+'_'+q]?num(own[it.k+'_'+q])+' '+CQ[i].toLowerCase():'').filter(Boolean):[own[it.k]&&rows.some(o=>!o[3])?num(own[it.k]):'',own[it.k+'_fine']&&rows.some(o=>o[3])?num(own[it.k+'_fine'])+' fine':''].filter(Boolean);return 'You have '+(p.join(', ')||'none')};
+// offer: [board, difficulty, bonus, fine, quality index or -1, chance %, amount, [[quality, amount]...]]
+const amt=v=>{v=[...new Set(v)].sort((a,b)=>a-b);return v.length>2?v[0]+' to '+v.at(-1):v.join(' or ')};
+const cell=(it,rows)=>{
+  if(!rows.length)return '';
+  const m=new Map();rows.forEach(o=>{const k=o[3]?'f':o[4];m.has(k)||m.set(k,[]);m.get(k).push(o)});
+  return [...m].sort((a,b)=>(a[0]==='f'?9:a[0])-(b[0]==='f'?9:b[0])).map(([k,v])=>`<div class="a${own?' k'+state(v.map(o=>times(it,o))):''}">${k==='f'?'<span class="q fine">Fine</span>':k<0?(m.size>1?'<span>Normal</span>':''):`<span class="q ${Q[k]}">${CQ[k]}</span>`}<b>${amt(v.map(o=>o[6]))}${own?' '+mark(v.map(o=>times(it,o))):''}</b></div>`).join('')};
+const tint=(it,rows)=>{if(!own||!rows.length)return '';const m={};rows.forEach(o=>(m[o[3]+'/'+o[4]]??=[]).push(times(it,o)));const s=new Set(Object.values(m).map(state));return s.size===1?'k'+[...s][0]:''};
+const from=it=>[[it.r.join(', '),'Made with'],[it.a.map(a=>a[0]+' ('+a[1]+')').join(', '),'Activities'],[it.c.join(', '),'Chests']].filter(x=>x[0]).map(([v,l])=>`<p class="from"><b>${l}:</b> ${esc(v)}</p>`).join('');
+const detail=(it,rows)=>{const gear=rows.some(o=>o[4]>=0),part=rows.some(o=>o[5]<100);
+  return from(it)+`<div class="scroll"><table><thead><tr><th>Board<th>Job${gear||rows.some(o=>o[3])?'<th>Version':''}${part?'<th>Chance':''}<th>Amount${gear?'<th>Or hand in':''}${own?'<th>You can do':''}</tr></thead><tbody>`+rows.map((o,i)=>`<tr><td>${i&&rows[i-1][0]===o[0]?'':esc(D.boards[o[0]])}<td>${DF[o[1]]}${o[2]?', bonus':''}${gear||rows.some(o=>o[3])?`<td>${o[3]?'<span class="q fine">Fine</span>':o[4]<0?'Normal':`<span class="q ${Q[o[4]]}">${CQ[o[4]]}</span>`}`:''}${part?`<td>${o[5]} %`:''}<td><b>${o[6]}</b>${gear?`<td>${o[7].map(a=>a[1]+' '+CQ[a[0]].toLowerCase()).join(', ')}`:''}${own?(()=>{const n=times(it,o),s=state([n]);return `<td class="k${s}"><span class="st">${n?num(n)+(n===1?' time':' times'):num(o[6]-stock(it,o))+' more needed'}</span>`})():''}</tr>`).join('')+'</tbody></table></div>'};
+function draw(){
+  const s=$('s').value.trim().toLowerCase(),f=$('f').value,by=$('g').value;
+  try{localStorage.jobItems=JSON.stringify(Object.fromEntries(F.map(k=>[k,$(k).value])))}catch{}
+  paint();$('out').className=own?'own':'';document.querySelectorAll('.mine').forEach(e=>e.hidden=!own);
+  const base=D.items.map((it,i)=>({it,i,rows:it.o.filter(o=>on(o[0],o[1])&&(!f||(f==='only')===!!o[3]))})).filter(x=>x.rows.length&&x.it.n.toLowerCase().includes(s));
+  let hit=base;
+  if(own){const c=[0,0,0,0],st=ST(),h=$('h'),v=h.dataset.v||'';base.forEach(x=>c[x.s=state(x.rows.map(o=>times(x.it,o)))]++);
+    h.innerHTML='<option value="">Show all</option>'+[3,2,1,0].map(i=>`<option value="${i}">${st[i][1]} (${c[i]})</option>`).join('')+`<option value="e">Every job at least once (${c[2]+c[3]})</option>`;h.value=v;
+    $('key').innerHTML=[3,2,1,0].map(i=>`<span><span class="m k${i}">${st[i][0]}</span> ${st[i][1]}: ${st[i][2]}</span>`).join('');
+    if(v)hit=base.filter(x=>v==='e'?x.s>1:x.s==v)}
+  const cols=[0,1,2,3].filter(d=>D.lv.some((_,b)=>on(b,d)));
+  const tab=(list,g)=>`<table class="main"><thead><tr><th>Item${cols.map(c=>'<th>'+DF[c]).join('')}</tr></thead><tbody>`+list.map(({it,i,rows})=>{const id=g+'~'+i,o=open.has(id);
+    return `<tr class="r"><td><button class="it" data-id="${esc(id)}" aria-expanded="${o}"><img src="${it.i}" alt=""><span><strong>${esc(it.n)}</strong><small>${it.q?cap(it.q)+' loot. ':''}${[...new Set(rows.map(r=>D.boards[r[0]]))].map(esc).join(', ')}</small>${own?`<small>${has(it,rows)}. <span class="st k${state(rows.map(o=>times(it,o)))}">${ST()[state(rows.map(o=>times(it,o)))][1]}</span></small>`:''}</span></button>${cols.map(c=>{const r=rows.filter(o=>o[1]===c);return `<td data-l="${DF[c]}"${r.length?` class="${tint(it,r)}"`:' class="x"'}>${cell(it,r)}`}).join('')}</tr>`+(o?`<tr class="det"><td colspan="${cols.length+1}">${detail(it,rows)}</td></tr>`:'')}).join('')+'</tbody></table>';
+  let nav='',html='',k=0;
+  // groups: [heading, [[subheading, items]]]
+  const kinds=D.types.flatMap(t=>t[1]),loot=hit.filter(x=>x.it.q);
+  const lootBy=get=>[...new Set(loot.flatMap(x=>get(x.it)))].sort().map(n=>[n,loot.filter(x=>get(x.it).includes(n))]);
+  const groups=[...(by==='type'?D.types.map(([big,subs])=>[big,subs.map(t=>[t,hit.filter(x=>x.it.t===t)])]):D.skills.map(s=>[s,kinds.map(t=>[t,hit.filter(x=>x.it.t===t&&x.it.s.includes(s))])])),
+    ['Loot gear from chests',lootBy(i=>i.c)],['Loot gear from activities',lootBy(i=>i.a.map(a=>a[0]))]];
+  const link=(id,name,n)=>nav+=`<a href="#${id}">${esc(name)} <b>${n}</b></a>`;
+  for(const [big,all] of groups){const subs=all.filter(x=>x[1].length);if(!subs.length)continue;
+    const id='group-'+k++,whole=by!=='type'||big.startsWith('Loot');if(whole)link(id,big,new Set(subs.flatMap(x=>x[1])).size);
+    html+=`<section id="${id}"><h2>${esc(big)}</h2>`+subs.map(([t,x],i)=>{if(!whole)link(id+'-'+i,t,x.length);return `<h3 id="${id}-${i}">${esc(t)} <span>${x.length}</span></h3>${tab(x,big+t)}`}).join('')+'</section>'}
+  $('nav').innerHTML=nav;$('out').innerHTML=html;
+  $('n').textContent=hit.length?`${hit.length} of ${D.items.length} items`:cols.length?'No items match. Clear the search or a filter.':'No jobs are selected. Turn on a board and a difficulty.';
+}
+F.forEach(k=>$(k).addEventListener('input',()=>{if(k==='h')$('h').dataset.v=$('h').value;draw()}));
+const title=()=>$('sum').textContent=own?'Compared with my items. Change or remove':'Compare with my items';
+const load=()=>{const m=$('msg');let d;try{d=JSON.parse($('x').value)}catch{m.textContent='This is not a complete export. Copy the full text from the game and paste it again.';return}
+  if(!d||typeof d!=='object'||(!d.bank&&!d.inventory)){m.textContent='This export has no bank or inventory.';return}
+  const keys=new Set(D.items.flatMap(i=>[i.k,i.k+'_fine',...Q.map(q=>i.k+'_'+q)])),o={};
+  for(const src of [d.bank,d.inventory])for(const [k,v] of Object.entries(src||{}))if(keys.has(k)&&v>0)o[k]=(o[k]||0)+Math.floor(+v);
+  if(d.reputation&&typeof d.reputation==='object')for(const f of D.fac)rep[f.k]=Math.max(0,+d.reputation[f.k]||0);
+  own=o;let kept=true;try{localStorage.jobOwn=JSON.stringify(o)}catch{kept=false}
+  $('x').value='';m.textContent='Loaded. You have '+D.items.filter(i=>[i.k,i.k+'_fine',...Q.map(q=>i.k+'_'+q)].some(k=>o[k])).length+' of the '+D.items.length+' items.'+(kept?'':' This browser cannot save them for your next visit.');
+  $('exp').open=false;title();draw()};
+$('load').addEventListener('click',load);
+$('x').addEventListener('paste',()=>setTimeout(load));
+$('clear').addEventListener('click',()=>{own=null;rep={};$('h').dataset.v='';$('h').innerHTML='';try{delete localStorage.jobOwn}catch{}$('msg').textContent='Your items and reputation are removed.';title();draw()});
+title();
+$('out').addEventListener('click',e=>{const t=e.target.closest('.it');if(!t)return;const id=t.dataset.id;open.has(id)?open.delete(id):open.add(id);draw();[...document.querySelectorAll('.it')].find(x=>x.dataset.id===id)?.focus({preventScroll:true})});
+draw();
+}
+</script></body></html>

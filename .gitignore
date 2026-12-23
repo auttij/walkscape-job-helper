@@ -1,0 +1,19 @@
+# Game data and built pages are IP: never commit them
+/out/
+/data/
+/prototype/weeks/
+/prototype/hidden-loot-tables.json
+/prototype/*.html
+!/prototype/template.html
+
+# Player data
+export*.json
+
+# API keys
+.env
+.env.*
+
+node_modules/
+dist/
+*.log
+.DS_Store

@@ -1,0 +1,14 @@
+# Store and check out every text file with LF, on every OS and whatever
+# core.autocrlf is set to. Git detects binary files itself; the lines below
+# only make sure.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.ttf binary
+*.otf binary
