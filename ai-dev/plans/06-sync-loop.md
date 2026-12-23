@@ -8,6 +8,10 @@ A hosted page must follow game updates without a new deploy. walkscape-map alrea
 
 - 05 (required).
 
+## Good to know
+
+- **Test servers:** always listen on `127.0.0.1`. On all addresses, macOS can pick a port that another program uses, and tests fail at random. See `tests/fixtures/listen.ts` in walkscape-tools-server.
+
 ## Tasks
 
 1. A small Node server that serves the built page and `/health`.
