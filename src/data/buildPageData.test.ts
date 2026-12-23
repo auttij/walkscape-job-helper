@@ -21,7 +21,7 @@ const goal = (id: string, part = {}) => ({
   item: id,
   value: 10,
   weight: 1,
-  difficulties: ["calm"],
+  difficulties: ["easy"],
   qualityValueMultipliers: null,
   fineChance: 0,
   fineValueMultiplier: null,
@@ -43,7 +43,7 @@ const makeRows = (): Rows => ({
       faction: "moon",
       difficulties: [
         {
-          id: "calm",
+          id: "easy",
           requiredLevel: 1,
           targetValue: 90,
           guaranteedValue: 10,
@@ -121,7 +121,7 @@ describe("buildPageData", () => {
           id: "moon_board",
           name: "Moon board",
           faction: "moon",
-          difficulties: [{ id: "calm", requiredLevel: 1 }],
+          difficulties: [{ id: "easy", requiredLevel: 1 }],
         },
       ],
     });
@@ -206,6 +206,14 @@ describe("buildPageData", () => {
   it("stops if there are no job boards", async () => {
     await expect(build({ ...makeRows(), job_boards: [] }).result).rejects.toMatchObject({
       problems: ["there are no job boards"],
+    });
+  });
+
+  it("stops if a difficulty is unknown", async () => {
+    const rows = makeRows();
+    (rows.job_boards![0]!.difficulties as { id: string }[])[0]!.id = "made-up";
+    await expect(build(rows).result).rejects.toMatchObject({
+      problems: ["a job board has an unknown difficulty: made-up"],
     });
   });
 

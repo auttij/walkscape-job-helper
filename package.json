@@ -5,16 +5,20 @@
   "description": "Shows which items the WalkScape job boards can ask for",
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json",
+    "build": "tsc -p tsconfig.build.json && node dist/scripts/bundlePage.js",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json && tsc -p tsconfig.page.json",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
     "build:data": "npm run build && node --env-file-if-exists=.env dist/scripts/buildData.js",
+    "build:page": "npm run build && node dist/scripts/buildPage.js",
     "contract:check": "npm run build && node --env-file-if-exists=.env dist/scripts/contractCheck.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.0.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "typescript": "^5.2.2",

@@ -1,5 +1,5 @@
 import type { Logger } from "pino";
-import { boardOffers, itemSources } from "../core/index.js";
+import { boardOffers, difficultyColumn, itemSources } from "../core/index.js";
 import type { ItemSource } from "../core/index.js";
 import type { GameDataSource } from "../source/GameDataSource.js";
 import {
@@ -64,6 +64,11 @@ export const buildPageData = async (
   const data = await fetchAll(source);
   const problems: string[] = [];
   if (!data.boards.length) problems.push("there are no job boards");
+  const difficulties = new Set(data.boards.flatMap((board) => board.difficulties.map(({ id }) => id)));
+  for (const id of difficulties) {
+    // The page has no column for it, so its jobs would be left out.
+    if (difficultyColumn(id) === null) problems.push(`a job board has an unknown difficulty: ${id}`);
+  }
 
   const itemsById = new Map(data.items.map((item) => [item.id, item]));
   const goalItems = [...new Set(data.boards.flatMap((board) => board.goals.map((goal) => goal.item)))];

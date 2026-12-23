@@ -69,7 +69,12 @@ describe("readExport", () => {
       ["pebble", 7],
       ["hat_rare", 1],
     ]);
-    expect(player?.reputation.get("moles")).toBe(12.5);
+    expect(player?.reputation?.get("moles")).toBe(12.5);
+  });
+
+  it("tells no reputation from an empty one", () => {
+    expect(readExport({ bank: { pebble: 1 } })?.reputation).toBeNull();
+    expect(readExport({ bank: { pebble: 1 }, reputation: {} })?.reputation).toEqual(new Map());
   });
 
   it("skips values that are not numbers", () => {
