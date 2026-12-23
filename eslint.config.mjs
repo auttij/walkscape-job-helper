@@ -24,4 +24,13 @@ export default tseslint.config(
       semi: ["error", "always"],
     },
   },
+  {
+    // The calculation module uses only its own files. tsconfig.core.json
+    // checks that it uses nothing from Node or the DOM.
+    files: ["src/core/**"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{ regex: "^(?!\\./)" }] }],
+    },
+  },
 );
