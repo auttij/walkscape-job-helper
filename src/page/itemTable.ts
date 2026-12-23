@@ -1,4 +1,4 @@
-// The tables of items, and the details of an open item.
+// The lists of items, and the details of an open item.
 import {
   craftedQualityName,
   DIFFICULTY_NAMES,
@@ -21,9 +21,16 @@ export interface ItemRow {
   offers: OfferView[];
 }
 
-export interface TableOptions {
+/** A column of amounts. */
+export interface AmountColumn {
+  name: string;
   /** Indexes in `DIFFICULTY_NAMES`. */
-  columns: number[];
+  difficulties: number[];
+}
+
+export interface TableOptions {
+  columns: AmountColumn[];
+  compact: boolean;
   /** Null if the player has not loaded an export. */
   comparison: Comparison | null;
   /** Row ids of the open items. */
@@ -53,32 +60,35 @@ const byVersion = (offers: OfferView[]): OfferView[][] => {
   return [...versions].sort(([a], [b]) => a - b).map(([, group]) => group);
 };
 
-const amountCell = (item: ItemView, offers: OfferView[], column: number, comparison: Comparison | null) => {
-  const label = { "data-l": DIFFICULTY_NAMES[column]! };
-  if (!offers.length) return h("td", { ...label, class: "x" });
-
+/** The amounts of an item: a row for each version, a column for each difficulty that asks for it. */
+const amountTable = ({ item, offers }: ItemRow, { columns, compact, comparison }: TableOptions): HTMLElement => {
   const versions = byVersion(offers);
-  const statuses = comparison ? versions.map((group) => statusIndex(comparison, item.exportId, group)) : [];
-  const amounts = versions.map((group, index) => {
-    const status = statuses[index];
-    const plain = group[0]!.quality === null && !group[0]!.fine;
-    return h(
-      "div",
-      { class: status === undefined ? "a" : `a k${status}` },
-      // The name is not needed if normal is the only version.
-      plain && versions.length === 1 ? null : h("span", {}, qualityLabel(group[0]!)),
-      h(
-        "b",
-        {},
-        formatAmounts(group.map(({ amount }) => amount)),
-        comparison && " ",
-        comparison && statusMark(status!, comparison.plenty),
-      ),
-    );
-  });
-  // The colour fills the cell if all versions have the same status.
-  const same = new Set(statuses).size === 1;
-  return h("td", { ...label, class: same && `k${statuses[0]}` }, ...amounts);
+  const used = columns.filter(({ difficulties }) => offers.some(({ column }) => difficulties.includes(column)));
+  // The name is not needed if normal is the only version.
+  const named = versions.length > 1 || versions.some(([offer]) => offer!.quality !== null || offer!.fine);
+
+  const cell = (version: OfferView[], { name, difficulties }: AmountColumn) => {
+    const asked = version.filter(({ column }) => difficulties.includes(column));
+    if (!asked.length) return h("td", { "data-l": name });
+    const amounts = formatAmounts(asked.map(({ amount }) => amount));
+    if (!comparison) return h("td", { "data-l": name }, amounts);
+    const status = statusIndex(comparison, item.exportId, asked);
+    return h("td", { "data-l": name, class: `k${status}` }, `${amounts} `, statusMark(status, comparison.plenty));
+  };
+  const rows = versions.map((version) =>
+    h(
+      "tr",
+      {},
+      named && h("th", { scope: "row" }, qualityLabel(version[0]!)),
+      ...used.map((column) => cell(version, column)),
+    ),
+  );
+  const head = h(
+    "thead",
+    {},
+    h("tr", {}, named && h("td"), ...used.map(({ name }) => h("th", { scope: "col" }, name))),
+  );
+  return h("table", { class: "amounts" }, !compact && head, h("tbody", {}, ...rows));
 };
 
 const sourceLines = (item: ItemView): HTMLElement[] => {
@@ -108,8 +118,8 @@ const details = ({ item, offers }: ItemRow, comparison: Comparison | null): HTML
     "Board",
     "Job",
     versions && "Version",
-    chances && "Chance",
     "Amount",
+    chances && "Chance",
     crafted && "Or hand in",
     comparison && "You can do",
   ].filter((heading) => typeof heading === "string");
@@ -121,12 +131,12 @@ const details = ({ item, offers }: ItemRow, comparison: Comparison | null): HTML
       h("td", {}, offers[index - 1]?.board === offer.board ? "" : offer.boardName),
       h("td", {}, DIFFICULTY_NAMES[offer.column]! + (offer.bonus ? ", bonus" : "")),
       versions && h("td", {}, qualityLabel(offer)),
-      chances && h("td", {}, `${Math.round(offer.chance * 100)} %`),
       h("td", {}, h("b", {}, String(offer.amount))),
+      chances && h("td", {}, `${Math.round(offer.chance * 100)} %`),
       crafted &&
         h(
           "td",
-          {},
+          { class: "hand-in" },
           offer.alternatives
             .map(({ quality, amount }) => `${amount} ${craftedQualityName(quality).toLowerCase()}`)
             .join(", "),
@@ -159,31 +169,23 @@ const itemButton = ({ item, offers }: ItemRow, id: string, { comparison, open }:
   );
 };
 
-/** `part` makes the row ids unique: an item can be in more than one table. */
-export const itemTable = (rows: ItemRow[], part: string, options: TableOptions): HTMLElement => {
-  const { columns, comparison, open } = options;
-  const body = rows.flatMap((row) => {
+/** The most difficulties of an item for which the tiles can be narrow. */
+const NARROW_COLUMNS = 2;
+
+/** `part` makes the row ids unique: an item can be in more than one list. */
+export const itemList = (rows: ItemRow[], part: string, options: TableOptions): HTMLElement => {
+  const { compact, comparison, open } = options;
+  const tiles = rows.flatMap((row) => {
     const id = `${part}/${row.item.id}`;
-    const cells = columns.map((column) =>
-      amountCell(
-        row.item,
-        row.offers.filter((offer) => offer.column === column),
-        column,
-        comparison,
-      ),
+    const tile = h(
+      "li",
+      { class: open.has(id) ? "r open" : "r" },
+      itemButton(row, id, options),
+      amountTable(row, options),
     );
-    const line = h("tr", { class: "r" }, h("td", {}, itemButton(row, id, options)), ...cells);
-    if (!open.has(id)) return [line];
-    return [
-      line,
-      h("tr", { class: "det" }, h("td", { colspan: columns.length + 1 }, ...details(row, comparison))),
-    ];
+    if (!open.has(id)) return [tile];
+    return [tile, h("li", { class: "det" }, h("strong", {}, row.item.name), ...details(row, comparison))];
   });
-  const headings = ["Item", ...columns.map((column) => DIFFICULTY_NAMES[column]!)];
-  return h(
-    "table",
-    { class: "main" },
-    h("thead", {}, h("tr", {}, ...headings.map((heading) => h("th", {}, heading)))),
-    h("tbody", {}, ...body),
-  );
+  const widest = Math.max(...rows.map(({ offers }) => new Set(offers.map(({ column }) => column)).size));
+  return h("ul", { class: compact || widest <= NARROW_COLUMNS ? "items narrow" : "items" }, ...tiles);
 };

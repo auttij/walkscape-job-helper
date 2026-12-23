@@ -30,6 +30,7 @@ const test = base.extend<{ folder: string; requests: string[]; errors: string[] 
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (line) => line.type() === "error" && errors.push(line.text()));
     await page.goto(pathToFileURL(path.join(folder, "job-helper.html")).href);
+    await page.locator("#jobs-title").click();
     await use(page);
     expect(errors).toEqual([]);
   },
@@ -37,7 +38,7 @@ const test = base.extend<{ folder: string; requests: string[]; errors: string[] 
 
 const job = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const board = (page: Page, name: string) => page.getByRole("checkbox", { name });
-const item = (page: Page, name: string) => page.locator("tr.r").filter({ hasText: name }).first();
+const item = (page: Page, name: string) => page.locator("li.r").filter({ hasText: name }).first();
 const count = (page: Page) => page.locator("#count");
 
 const importExport = async (page: Page, value: unknown = EXPORT) => {
@@ -65,14 +66,13 @@ const expectSameAfterReload = async (page: Page) => {
 test("works from an empty folder with no network", async ({ page, folder, requests }) => {
   expect(await readdir(folder)).toEqual(["job-helper.html"]);
   await expect(count(page)).toHaveText("4 of 4 items");
-  await expect(page.locator("#version")).toHaveText("Game data version test-1. Page made on 2000-01-02.");
+  await expect(page.locator("#version")).toHaveText("Updated on 2000-01-02. Game data version test-1.");
   expect(requests.filter((url) => !url.startsWith("data:"))).toEqual([page.url()]);
 });
 
-test("says if the live jobs match", async ({ page, folder }) => {
+test("warns if the live jobs differ", async ({ page, folder }) => {
   const note = page.locator("#job-check");
-  await expect(note).toHaveText("Checked on 2000-01-02: the amounts match all 12 live jobs of that week.");
-  await expect(note).not.toHaveClass("warn");
+  await expect(note).toBeHidden();
 
   const shell = await readFile("dist/page/shell.html", "utf8");
   const data = makePageData();
@@ -81,10 +81,9 @@ test("says if the live jobs match", async ({ page, folder }) => {
     await page.reload();
   };
   await show({ ...data.jobCheck!, mismatches: 3 });
-  await expect(note).toContainText("3 of 15 live jobs had other amounts");
-  await expect(note).toHaveClass("warn");
+  await expect(note).toContainText("can be out of date");
   await show(null);
-  await expect(note).toHaveText("The amounts were not checked against live jobs.");
+  await expect(note).toBeHidden();
 });
 
 test("shows names as text", async ({ page }) => {
@@ -97,7 +96,7 @@ test("groups by type and by skill", async ({ page }) => {
   await page.getByLabel("Group by").selectOption("skill");
   await expect(page.getByRole("heading", { level: 2, name: "Digging" })).toBeVisible();
   await expect(item(page, "Moon pebble")).toBeVisible();
-  await expect(page.locator("tr.r").filter({ hasText: "Moon pebble" })).toHaveCount(2);
+  await expect(page.locator("li.r").filter({ hasText: "Moon pebble" })).toHaveCount(2);
   await expectSameAfterReload(page);
 });
 
@@ -108,7 +107,7 @@ test("shows boards, chances and alternatives of an item", async ({ page }) => {
   await expect(lamp).toBeFocused();
   await expect(page.locator(".from")).toHaveText("Made with: Glasswork");
   await expect(page.locator(".det tbody tr").first().locator("td")).toHaveText([
-    "Crater", "Easy", "Normal", "75 %", "2", "1 good, 1 great",
+    "Crater", "Easy", "Normal", "2", "75 %", "1 good, 1 great",
   ]);
   await lamp.click();
   await expect(page.locator(".det")).toHaveCount(0);
@@ -118,7 +117,7 @@ test("filters by name and fine", async ({ page }) => {
   await page.getByLabel("Search").fill("PEBBLE");
   await expect(count(page)).toHaveText("1 of 4 items");
   await page.getByLabel("Fine items").selectOption("only");
-  await expect(item(page, "Moon pebble").locator("[data-l=Easy]")).toHaveText("Fine5");
+  await expect(item(page, "Moon pebble").locator("tr", { hasText: "Fine" }).locator("[data-l=Easy]")).toHaveText("5");
   await expectSameAfterReload(page);
   await page.getByLabel("Search").fill("nothing");
   await expect(count(page)).toHaveText("No items match. Clear the search or a filter.");
@@ -239,19 +238,87 @@ test("uses the defaults if the saved values are broken", async ({ page }) => {
   });
   await page.reload();
   await expect(count(page)).toHaveText("4 of 4 items");
+  await page.locator("#jobs-title").click();
   await expect(board(page, "Crater")).toBeChecked();
 });
 
+test("shows this week's jobs", async ({ page }) => {
+  await page.getByRole("radio", { name: "This week's jobs" }).check();
+  await expect(count(page)).toHaveText("2 of 2 items");
+  await expect(page.locator("#week")).toHaveText(/^New jobs on 2999-01-0/);
+  await expect(item(page, "Moon pebble").locator("[data-l=Medium]")).toHaveText(["30", ""]);
+  await expect(item(page, "Moon pebble").locator("tr", { hasText: "Fine" }).locator("[data-l=Easy]")).toHaveText("5");
+  await expect(item(page, "Moon pebble").locator("[data-l=Hard]")).toHaveCount(0);
+  await expectSameAfterReload(page);
+  await expect(page.getByRole("radio", { name: "This week's jobs" })).toBeChecked();
+
+  await board(page, "Crater").uncheck();
+  await expect(count(page)).toHaveText("1 of 2 items");
+  await page.getByRole("radio", { name: "All possible jobs" }).check();
+  await expect(count(page)).toHaveText("3 of 4 items");
+});
+
+test("does not show the jobs of a week that ended", async ({ page, folder }) => {
+  await page.getByRole("radio", { name: "This week's jobs" }).check();
+  const shell = await readFile("dist/page/shell.html", "utf8");
+  const data = makePageData();
+  const show = async (week: typeof data.week) => {
+    await writeFile(path.join(folder, "job-helper.html"), renderPage(shell, { ...data, week }));
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "This week's jobs" })).toBeDisabled();
+    await expect(page.getByRole("radio", { name: "All possible jobs" })).toBeChecked();
+    await expect(count(page)).toHaveText("4 of 4 items");
+  };
+  await show({ ...data.week!, endsAt: "2000-01-03T00:00:00.000Z" });
+  await expect(page.locator("#week")).toHaveText("The jobs of the new week are not here yet.");
+  await show(null);
+  await expect(page.locator("#week")).toHaveText("This week's jobs are not available right now.");
+});
+
+test("scrolls back to the tabs", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 500 });
+  const button = page.getByRole("button", { name: "Back to the top" });
+  await expect(button).toBeHidden();
+  await page.locator("footer").scrollIntoViewIfNeeded();
+  await button.click();
+  await expect(button).toBeHidden();
+  await expect.poll(() => page.locator("#job-set").evaluate((tabs) => Math.round(tabs.getBoundingClientRect().top))).toBe(16);
+  await expect(page.getByRole("radio", { name: "All possible jobs" })).toBeFocused();
+});
+
+test("has a compact layout, by default on a narrow screen only", async ({ page }) => {
+  const layout = page.getByLabel("Layout");
+  await page.setViewportSize({ width: 1400, height: 800 });
+  await expect(layout).toHaveValue("split");
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(layout).toHaveValue("compact");
+  await expect(item(page, "Moon pebble").locator(".amounts tr")).toHaveText(["Normal10 to 40", "Fine5 to 20"]);
+
+  // A choice counts for each width.
+  await layout.selectOption("split");
+  await expect(item(page, "Moon pebble").locator("[data-l=Easy]").first()).toBeVisible();
+  await expectSameAfterReload(page);
+  await layout.selectOption("compact");
+  await page.setViewportSize({ width: 1400, height: 800 });
+  await expect(layout).toHaveValue("compact");
+  await expectSameAfterReload(page);
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
-  for (const width of [375, 1000, 1400]) {
-    test(`fits a ${width} px screen in the ${colorScheme} theme`, async ({ page }) => {
+  for (const [width, layout] of [[375, "compact"], [375, "split"], [1000, "split"], [1000, "compact"], [1400, "split"]] as const) {
+    test(`fits a ${width} px screen in the ${colorScheme} theme, ${layout} layout`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width, height: 800 });
+      await page.getByLabel("Layout").selectOption(layout);
       await importExport(page);
       await page.getByRole("button", { name: /^Lamp/ }).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      // The amount must not need scrolling: "11" that is cut off looks like "1".
+      const amount = await page.locator(".det tbody tr").first().locator("td").nth(3).boundingBox();
+      const details = await page.locator(".det").boundingBox();
+      expect(amount!.x + amount!.width).toBeLessThanOrEqual(details!.x + details!.width);
       const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      expect(background).toBe(colorScheme === "light" ? "rgb(255, 255, 255)" : "rgb(27, 18, 12)");
+      expect(background).toBe(colorScheme === "light" ? "rgb(217, 180, 131)" : "rgb(35, 21, 12)");
     });
   }
 }

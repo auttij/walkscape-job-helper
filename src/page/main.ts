@@ -1,13 +1,13 @@
-import { filterFine, itemVersionIds, readExport } from "../core/index.js";
+import { DIFFICULTY_NAMES, filterFine, itemVersionIds, readExport } from "../core/index.js";
 import type { FineFilter } from "../core/index.js";
 import type { PageData } from "../data/pageData.js";
 import { byId, h } from "./dom.js";
-import { jobCheckText } from "./format.js";
+import { jobCheckText, weekText } from "./format.js";
 import { groupRows } from "./groups.js";
-import { itemTable, statusMark } from "./itemTable.js";
-import type { ItemRow } from "./itemTable.js";
+import { itemList, statusMark } from "./itemTable.js";
+import type { AmountColumn, ItemRow } from "./itemTable.js";
 import { makeJobsPanel } from "./jobsPanel.js";
-import { bonusOnlyBoards, isJobShown, makeModel } from "./model.js";
+import { isJobShown, isWeekCurrent, makeModel } from "./model.js";
 import * as saved from "./saved.js";
 import { STATUSES, statusIndex, statusTexts } from "./status.js";
 import type { Comparison } from "./status.js";
@@ -31,6 +31,7 @@ const open = new Set<string>();
 const search = byId("search", HTMLInputElement);
 const groupBy = byId("group-by", HTMLSelectElement);
 const fine = byId("fine", HTMLSelectElement);
+const layout = byId("layout", HTMLSelectElement);
 const status = byId("status", HTMLSelectElement);
 const plenty = byId("plenty", HTMLInputElement);
 const jobs = byId("jobs", HTMLDetailsElement);
@@ -38,6 +39,9 @@ const exportPanel = byId("exp", HTMLDetailsElement);
 const exportText = byId("export-text", HTMLTextAreaElement);
 const message = byId("msg", HTMLElement);
 const results = byId("out", HTMLElement);
+const jobSets = [...byId("job-set", HTMLElement).querySelectorAll("input")];
+/** The width where style.css changes to the layout of a narrow screen. */
+const narrow = window.matchMedia("(max-width: 880px)");
 
 const jobsPanel = makeJobsPanel(model, selection, () => {
   saved.saveSelection(store, selection);
@@ -71,7 +75,14 @@ const filterByStatus = (rows: ItemRow[], comparison: Comparison): ItemRow[] => {
   });
 };
 
-const drawResults = (rows: ItemRow[], columns: number[], comparison: Comparison | null) => {
+const amountColumns = (difficulties: number[], compact: boolean): AmountColumn[] =>
+  compact
+    ? [{ name: "All difficulties", difficulties }]
+    : difficulties.map((difficulty) => ({ name: DIFFICULTY_NAMES[difficulty]!, difficulties: [difficulty] }));
+
+const drawResults = (rows: ItemRow[], difficulties: number[], comparison: Comparison | null) => {
+  const compact = layout.value === "compact";
+  const options = { columns: amountColumns(difficulties, compact), compact, comparison, open };
   const links: HTMLElement[] = [];
   const link = (id: string, name: string, count: number) =>
     links.push(h("a", { href: `#${id}` }, `${name} `, h("b", {}, String(count))));
@@ -84,7 +95,7 @@ const drawResults = (rows: ItemRow[], columns: number[], comparison: Comparison 
       if (!group.oneLink) link(partId, part.name, part.rows.length);
       return [
         h("h3", { id: partId }, `${part.name} `, h("span", {}, String(part.rows.length))),
-        itemTable(part.rows, `${group.name}/${part.name}`, { columns, comparison, open }),
+        itemList(part.rows, `${group.name}/${part.name}`, options),
       ];
     });
     return h("section", { id }, h("h2", {}, group.name), ...parts);
@@ -93,8 +104,23 @@ const drawResults = (rows: ItemRow[], columns: number[], comparison: Comparison 
   results.replaceChildren(...sections);
 };
 
+/** Shows the tabs, and gives the items of the one that is open. */
+const drawJobSet = () => {
+  const { week } = model;
+  const current = isWeekCurrent(week, new Date());
+  const shown = current ? filters.jobSet : "all";
+  for (const input of jobSets) {
+    input.checked = input.value === shown;
+    input.disabled = input.value === "week" && !current;
+  }
+  byId("week", HTMLElement).textContent = weekText(week, current);
+  return current && shown === "week" ? week.items : model.items;
+};
+
 function draw(): void {
   const comparison = owned && { owned, plenty: filters.plenty };
+  layout.value = filters.layout ?? (narrow.matches ? "compact" : "split");
+  const items = drawJobSet();
   jobsPanel.update();
   byId("jobs-title", HTMLElement).textContent = jobsPanel.summary();
   byId("export-title", HTMLElement).textContent = owned
@@ -107,9 +133,9 @@ function draw(): void {
 
   const shownJobs = model.jobs.filter((job) => isJobShown(selection, job));
   const shownKeys = new Set(shownJobs.map(({ key }) => key));
-  const columns = [...new Set(shownJobs.map(({ column }) => column))].sort((a, b) => a - b);
+  const difficulties = [...new Set(shownJobs.map(({ column }) => column))].sort((a, b) => a - b);
   const searched = filters.search.trim().toLowerCase();
-  const matches = model.items
+  const matches = items
     .filter(({ name }) => name.toLowerCase().includes(searched))
     .map((item): ItemRow => {
       const offers = item.offers.filter(({ jobKey }) => shownKeys.has(jobKey));
@@ -118,10 +144,10 @@ function draw(): void {
     .filter(({ offers }) => offers.length);
   const rows = comparison ? filterByStatus(matches, comparison) : matches;
 
-  drawResults(rows, columns, comparison);
+  drawResults(rows, difficulties, comparison);
   byId("count", HTMLElement).textContent = rows.length
-    ? `${rows.length} of ${model.items.length} items`
-    : columns.length
+    ? `${rows.length} of ${items.length} items`
+    : difficulties.length
       ? "No items match. Clear the search or a filter."
       : "No jobs are selected. Turn on a board and a difficulty.";
 }
@@ -140,6 +166,9 @@ const setUpFilters = () => {
   onInput(search, () => (filters.search = search.value));
   onInput(groupBy, () => (filters.groupBy = groupBy.value === "skill" ? "skill" : "type"));
   onInput(fine, () => (filters.fine = fine.value as FineFilter));
+  onInput(layout, () => (filters.layout = layout.value === "compact" ? "compact" : "split"));
+  jobSets.forEach((input) => onInput(input, () => (filters.jobSet = input.value === "week" ? "week" : "all")));
+  narrow.addEventListener("change", draw);
   onInput(status, () => (filters.status = status.value as saved.StatusFilter));
   onInput(plenty, () => (filters.plenty = saved.readPlenty(plenty.value)));
 };
@@ -230,21 +259,35 @@ const setUpResults = () => {
   });
 };
 
+/** The button shows when the tabs are above the screen, and scrolls back to them. */
+const setUpToTop = () => {
+  const button = byId("to-top", HTMLButtonElement);
+  const tabs = byId("job-set", HTMLElement);
+  // The margin counts all that is below the screen as visible. Without it, a
+  // jump from above the tabs to below them would not be a change.
+  const below = { rootMargin: "0px 0px 1000000px 0px" };
+  new IntersectionObserver(([entry]) => (button.hidden = entry?.isIntersecting ?? true), below).observe(tabs);
+  button.addEventListener("click", () => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The button disappears, so the keyboard focus goes to the open tab.
+    jobSets.find((input) => input.checked)?.focus({ preventScroll: true });
+    tabs.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+  });
+};
+
 const showFacts = () => {
   byId("version", HTMLElement).textContent =
-    `Game data version ${model.version}. Page made on ${model.builtAt.slice(0, 10)}.`;
+    `Updated on ${model.builtAt.slice(0, 10)}. Game data version ${model.version}.`;
   const jobCheck = byId("job-check", HTMLElement);
-  jobCheck.textContent = jobCheckText(model.jobCheck);
-  jobCheck.classList.toggle("warn", Boolean(model.jobCheck?.mismatches));
-  const boards = bonusOnlyBoards(model);
-  const bonusOnly = byId("bonus-only", HTMLElement);
-  bonusOnly.hidden = !boards.length;
-  bonusOnly.textContent = `Boards with only bonus jobs in the Easy column: ${boards.join(", ")}.`;
+  const warning = jobCheckText(model.jobCheck);
+  jobCheck.textContent = warning;
+  jobCheck.hidden = warning === null;
 };
 
 setUpFilters();
 setUpJobs();
 setUpExport();
 setUpResults();
+setUpToTop();
 showFacts();
 draw();

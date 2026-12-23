@@ -15,7 +15,7 @@ import {
 } from "./apiRows.js";
 import { fetchDetailedRows, searchRows } from "./fetchRows.js";
 import { fetchIcons } from "./icons.js";
-import { checkLiveJobs } from "./jobCheck.js";
+import { readLiveJobs } from "./jobCheck.js";
 import type { PageData, PageItem } from "./pageData.js";
 
 /** Types that jobs ask for, and chests. */
@@ -141,6 +141,6 @@ export const buildPageData = async (
     activities: usedNames(data.activities, usedSources.flatMap((s) => s.activities.map((a) => a.activity))),
     chests: usedNames(data.items, usedSources.flatMap((s) => s.chests)),
     items: pageItems,
-    jobCheck: await checkLiveJobs(source, pageItems, logger, now),
+    ...(await readLiveJobs(source, pageItems, logger, now)),
   };
 };

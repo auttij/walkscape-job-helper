@@ -181,7 +181,7 @@ describe("buildPageData", () => {
     expect(JSON.parse(lines[0]!)).toMatchObject({ icons: [icon("star_hat")] });
   });
 
-  it("has the result of the check against live jobs", async () => {
+  it("has the live jobs and the result of their check", async () => {
     const live = (id: number, quantity: number) => ({
       id,
       board: "moon_board",
@@ -190,13 +190,15 @@ describe("buildPageData", () => {
       goals: [{ item: { id: "star_hat", quality: "epic", tag: "none" }, quantity, alternatives: [] }],
     });
     const { result } = build(makeRows(), { jobs: { weekIndex: 9, endsAt: "2000-01-03T00:00:00.000Z", jobs: [live(1, 1), live(2, 3)] } });
-    expect((await result).jobCheck).toEqual({
+    const data = await result;
+    expect(data.week).toMatchObject({ endsAt: "2000-01-03T00:00:00.000Z", offers: [{ amount: 1 }, { amount: 3 }] });
+    expect(data.jobCheck).toEqual({
       week: 9,
       matches: 1,
       mismatches: 1,
       checkedAt: "2000-01-02T03:04:05.000Z",
     });
-    expect((await build(makeRows()).result).jobCheck).toBeNull();
+    expect(await build(makeRows()).result).toMatchObject({ jobCheck: null, week: null });
   });
 
   it("stops and names every gap in the data", async () => {

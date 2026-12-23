@@ -1,6 +1,7 @@
 import { craftedQualityName, fineName } from "../core/index.js";
 import type { Offer, OwnedVersion } from "../core/index.js";
 import type { JobCheck } from "../data/pageData.js";
+import type { WeekView } from "./model.js";
 
 /** 1234567 as "1 234 567", with spaces that do not break. */
 export const formatNumber = (value: number): string => value.toLocaleString("en-GB").replace(/,/g, "\u00a0");
@@ -24,13 +25,23 @@ export const formatOwned = (versions: OwnedVersion[]): string => {
   return `You have ${parts.join(", ") || "none"}`;
 };
 
-/** The note about the check against live jobs. Null if the check was not done. */
-export const jobCheckText = (check: JobCheck | null): string => {
-  if (!check) return "The amounts were not checked against live jobs.";
-  const { matches, mismatches } = check;
-  const total = matches + mismatches;
-  const date = check.checkedAt.slice(0, 10);
-  return mismatches
-    ? `${mismatches} of ${total} live jobs had other amounts or qualities on ${date}. The amounts on this page can be out of date.`
-    : `Checked on ${date}: the amounts match all ${total} live jobs of that week.`;
+/** A warning if the real jobs differ from the calculated amounts. Null if there is nothing to say. */
+export const jobCheckText = (check: JobCheck | null): string | null =>
+  check?.mismatches
+    ? "Some real jobs of this week ask for other amounts than expected. The amounts in \"All possible jobs\" can be out of date."
+    : null;
+
+const twoDigits = (value: number): string => String(value).padStart(2, "0");
+
+/** In the time zone of the player, for example "2026-12-28 at 02:00". */
+const localTime = (iso: string): string => {
+  const date = new Date(iso);
+  const day = [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join("-");
+  return `${day} at ${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
+};
+
+/** The note next to the tabs. */
+export const weekText = (week: Pick<WeekView, "endsAt"> | null, current: boolean): string => {
+  if (!week) return "This week's jobs are not available right now.";
+  return current ? `New jobs on ${localTime(week.endsAt)}` : "The jobs of the new week are not here yet.";
 };

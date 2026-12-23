@@ -19,6 +19,7 @@ const bundle = async (file: string): Promise<string> => {
     format: "iife",
     target: "es2022",
     charset: "utf8",
+    loader: { ".woff2": "dataurl" },
     legalComments: "none",
   });
   return outputFiles[0]!.text.trim();
@@ -36,6 +37,7 @@ const [html, script, style] = await Promise.all([
 const policy = [
   "default-src 'none'",
   "img-src data:",
+  "font-src data:",
   `style-src ${hash(style)}`,
   `script-src ${hash(script)}`,
   "base-uri 'none'",

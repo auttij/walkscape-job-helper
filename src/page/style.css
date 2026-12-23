@@ -1,13 +1,33 @@
+/* Pixelify Sans, SIL Open Font License 1.1. Copyright 2021 The Pixelify Sans
+   Project Authors (https://github.com/eifetx/Pixelify-Sans). Use it without
+   ligatures: it joins "Fi" to a sign that looks like an A. */
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 600;
+  src: url("@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2") format("woff2");
+}
+/* A wooden notice board with paper notes. `soft` is for text on paper, and
+   `faded` for text on the wood. */
 :root {
   color-scheme: light dark;
-  --bg:light-dark(#fff,#1b120c);
-  --ink:light-dark(#24160d,#f6ebe0);
-  --soft:light-dark(#6a5546,#c3ab98);
-  --line:light-dark(#e3d8ce,#443023);
-  --wood:light-dark(#5d3519,#3c2110);
-  --open:light-dark(#f6efe8,#281a11);
+  --bg:light-dark(#d9b483,#23150c);
+  --gap:light-dark(#d1ab79,#1f120a);
+  --ink:light-dark(#2a170b,#f6ebe0);
+  --soft:light-dark(#6a4e38,#c9b09c);
+  --faded:light-dark(#573619,#c9b09c);
+  --line:light-dark(#d8bf9c,#5a4130);
+  --wood:light-dark(#5a3218,#371e0f);
+  --wood-gap:light-dark(#532d15,#321a0d);
+  --open:light-dark(#fff7e6,#3a271b);
+  --edge:light-dark(#7a4c26,#0f0804);
+  --slot:light-dark(#f0dcba,#271810);
   --pin:#ffcb3d;
-  --slot:light-dark(#efe5db,#35241a);
+  --pixel: "Pixelify Sans", system-ui, sans-serif;
+}
+/* Four shadows give a border with a missing pixel in each corner. It is set on
+   each element, so that it uses the `edge` of that element. */
+* {
+  --notched: 0 -2px var(--edge), 0 2px var(--edge), -2px 0 var(--edge), 2px 0 var(--edge);
 }
 * {
   box-sizing: border-box;
@@ -18,7 +38,7 @@ html {
 }
 body {
   margin: 0;
-  background: var(--bg);
+  background: repeating-linear-gradient(var(--bg) 0 60px, var(--gap) 60px 64px) var(--bg);
   color: var(--ink);
   font:
     500 16px/1.5 system-ui,
@@ -27,19 +47,21 @@ body {
   overflow-x: clip;
 }
 .in {
-  max-width: 1240px;
+  max-width: 1320px;
   margin: auto;
   padding-inline: max(16px, 3vw);
 }
 header {
-  background: var(--wood);
+  background: repeating-linear-gradient(var(--wood) 0 60px, var(--wood-gap) 60px 64px);
+  border-bottom: 4px solid var(--edge);
   color: #fff;
-  padding-block: 28px 20px;
+  padding-block: 28px 24px;
 }
 h1 {
-  font-size: clamp(32px, 5vw, 44px);
-  line-height: 1.05;
-  font-weight: 800;
+  font: 600 clamp(38px, 6vw, 56px)/1 var(--pixel);
+  font-variant-ligatures: none;
+  color: var(--pin);
+  text-shadow: 3px 3px #24130a;
   margin: 0 0 8px;
 }
 header p {
@@ -70,7 +92,6 @@ select {
   height: 44px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
   background: #fff;
   color: #24160d;
   width: 100%;
@@ -81,7 +102,6 @@ select {
   height: 44px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
   background: #fff;
   color: #24160d;
   width: 100%;
@@ -90,7 +110,6 @@ select {
 .pan {
   margin-top: 16px;
   background: #0003;
-  border-radius: 6px;
   padding: 0 14px;
 }
 #jobs-table {
@@ -137,7 +156,6 @@ select {
   height: 40px;
   padding: 0 8px;
   border: 0;
-  border-radius: 6px;
   background: #fff;
   color: #24160d;
   width: 100%;
@@ -157,7 +175,6 @@ select {
   min-height: 40px;
   padding: 0 6px;
   border: 0;
-  border-radius: 4px;
   background: #fff2;
   color: #fff;
   cursor: pointer;
@@ -214,7 +231,6 @@ select {
   font: 14px/1.4 ui-monospace, monospace;
   padding: 10px;
   border: 0;
-  border-radius: 6px;
   background: #fff;
   color: #24160d;
   color-scheme: light;
@@ -227,15 +243,17 @@ select {
   margin: 10px 0 0;
   font-size: 14px;
 }
-#version,
-#job-check {
-  font-size: 14px;
-}
 .btn {
   display: flex;
   gap: 10px;
   padding-block: 10px 14px;
   flex-wrap: wrap;
+}
+button.b,
+#jobs,
+#exp {
+  --edge:#24130a;
+  box-shadow: var(--notched);
 }
 button.b {
   font: inherit;
@@ -243,7 +261,6 @@ button.b {
   min-height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 6px;
   background: var(--pin);
   color: #24160d;
   cursor: pointer;
@@ -281,28 +298,18 @@ button.b.alt {
   color: var(--k);
   font-weight: 700;
 }
-.a[class*=" k"],
-.main > tbody > .r > td[class*=k],
-.det td[class*=k] {
+.amounts td[class],
+.det td[class^=k] {
   background: var(--t);
 }
-.own .a {
-  max-width: none;
-  padding: 2px 8px;
-}
-.own .a .m,
-.det td[class*=k] .st {
+.amounts .m,
+.det td[class^=k] .st {
   color: inherit;
-}
-.own .main > tbody > .r > td:not(:first-child) {
-  padding: 6px 0;
-  border-left: 4px solid var(--bg);
 }
 #key .m {
   background: var(--t);
   color: inherit;
   width: 1.7em;
-  border-radius: 3px;
 }
 #key {
   display: flex;
@@ -315,21 +322,76 @@ button.b.alt {
   outline: 3px solid var(--pin);
   outline-offset: 2px;
 }
+#job-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0 8px;
+  margin: 24px 0 0;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 4px solid var(--edge);
+}
+#job-set legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+#job-set label {
+  position: relative;
+  cursor: pointer;
+}
+#job-set input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+#job-set span {
+  display: block;
+  min-height: 44px;
+  padding: 10px 14px;
+  color: var(--faded);
+  font: 600 20px/1.2 var(--pixel);
+  font-variant-ligatures: none;
+}
+#job-set input:checked + span {
+  background: var(--open);
+  box-shadow: 0 -2px var(--edge), -2px 0 var(--edge), 2px 0 var(--edge);
+  color: var(--ink);
+}
+#job-set input:hover:enabled:not(:checked) + span {
+  background: var(--gap);
+}
+#job-set input:focus-visible + span {
+  outline: 3px solid var(--pin);
+}
+#job-set label:has(:disabled) {
+  cursor: default;
+  opacity: .5;
+}
+#week {
+  margin: 0 0 0 auto;
+  padding-block: 10px;
+  color: var(--faded);
+  font-size: 14px;
+}
 nav {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  padding-block: 14px;
+  padding: 14px 2px;
 }
 nav a {
   flex: none;
   color: var(--ink);
-  background: var(--slot);
   text-decoration: none;
   font-size: 14px;
-  padding: 11px 14px;
-  border-radius: 6px;
-  min-height: 44px;
+  padding: 9px 12px;
+  background: var(--open);
+  box-shadow: var(--notched);
 }
 nav b {
   color: var(--soft);
@@ -337,29 +399,84 @@ nav b {
 }
 #count {
   margin: 0;
-  color: var(--soft);
+  color: var(--faded);
   font-size: 14px;
 }
 h2 {
-  font-size: 28px;
-  line-height: 1.1;
-  font-weight: 800;
+  font: 600 34px/1.1 var(--pixel);
+  font-variant-ligatures: none;
   margin: 36px 0 0;
 }
 h3 {
-  font-size: 18px;
-  font-weight: 700;
+  font: 600 22px/1.2 var(--pixel);
+  font-variant-ligatures: none;
   margin: 22px 0 4px;
 }
 h3 span {
-  color: var(--soft);
+  color: var(--faded);
   font-weight: 500;
 }
-table {
+.items {
+  --tile: 500px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile)), 1fr));
+  /* An open item takes a full row. The next items fill the row above it. */
+  grid-auto-flow: row dense;
+  gap: 12px;
+  margin: 10px 2px 0;
+  padding: 0;
+  list-style: none;
+}
+.items.narrow {
+  --tile: 330px;
+}
+.r {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px;
+  background: var(--open);
+  box-shadow: var(--notched);
+}
+.r.open,
+.det {
+  --edge:var(--pin);
+}
+.it:hover img {
+  outline: 2px solid var(--pin);
+}
+.r .it {
+  flex: 1 1 150px;
+}
+.narrow .it {
+  flex-basis: 120px;
+}
+.amounts {
+  max-width: 100%;
+  margin-left: auto;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+.amounts td,
+.amounts th {
+  padding: 1px 6px;
+  border: 0;
+  line-height: 1.4;
+  text-align: right;
+}
+.amounts td {
+  font-weight: 700;
+}
+.amounts tbody th {
+  padding-left: 0;
+  text-align: left;
+}
+.det table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
 }
+
 th {
   text-align: start;
   font-size: 13px;
@@ -373,13 +490,6 @@ td {
   vertical-align: top;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-}
-.main > thead th:first-child {
-  width: 28%;
-}
-.main > tbody > .r > td:first-child,
-.main > thead th:first-child {
-  padding-left: 0;
 }
 .it {
   all: unset;
@@ -400,7 +510,6 @@ td {
   height: 44px;
   padding: 6px;
   background: var(--slot);
-  border-radius: 6px;
   image-rendering: pixelated;
 }
 .it strong {
@@ -417,16 +526,6 @@ td {
   line-height: 1.35;
   display: block;
 }
-.a {
-  display: flex;
-  gap: 6px;
-  justify-content: space-between;
-  max-width: 190px;
-  white-space: nowrap;
-}
-.a b {
-  font-weight: 700;
-}
 .q {
   white-space: nowrap;
 }
@@ -435,9 +534,10 @@ td {
   display: inline-block;
   width: 9px;
   height: 9px;
-  border-radius: 2px;
   margin-right: 5px;
   background: var(--c);
+  /* Light colours need an edge on the paper. */
+  box-shadow: 0 0 0 1px light-dark(#2a170b99,#0000);
 }
 .common {
   --c:#9a9a9a;
@@ -454,13 +554,19 @@ td {
 .legendary {
   --c:#ea8a14;
 }
+/* The colour of fine items in the game. */
 .fine {
-  --c:var(--pin);
+  --c:rgb(176 247 238);
 }
-.det > td {
-  background: var(--open);
+.det {
+  grid-column: 1 / -1;
   padding: 12px;
-  border-top: 0;
+  background: var(--open);
+  box-shadow: var(--notched);
+}
+.det > strong {
+  display: block;
+  margin: 0 8px 6px;
 }
 .from {
   margin: 0 0 6px;
@@ -474,11 +580,8 @@ td {
 .scroll {
   overflow-x: auto;
 }
-.det table {
-  table-layout: auto;
-}
-.det table:has(th:nth-child(7)) {
-  min-width: 600px;
+.det .hand-in {
+  min-width: 170px;
 }
 .det table td,
 .det table th {
@@ -486,9 +589,34 @@ td {
   font-size: 13px;
 }
 .how {
-  border-top: 1px solid var(--line);
-  margin-top: 48px;
-  padding-block: 8px 56px;
+  margin: 48px 2px 24px;
+  padding: 16px 20px;
+  background: var(--open);
+  box-shadow: var(--notched);
+}
+#to-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: var(--pin);
+  color: #24160d;
+  font: 800 24px/1 system-ui, sans-serif;
+  box-shadow: var(--notched);
+  cursor: pointer;
+}
+footer {
+  padding-block: 0 88px;
+  color: var(--faded);
+  font-size: 14px;
+}
+footer p {
+  margin: 0;
+}
+.how h2 {
+  margin: 0;
 }
 .how ul {
   padding-left: 20px;
@@ -497,55 +625,7 @@ td {
 .how li {
   margin-block: 6px;
 }
-@media (max-width: 1240px) {
-  .main,
-  .main > tbody {
-    display: block;
-  }
-  .main > thead {
-    display: none;
-  }
-  .main > tbody > .r {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
-    padding-block: 8px;
-  }
-  .main > tbody > .r > td {
-    border: 0;
-    padding: 4px 14px 4px 0;
-  }
-  .main > tbody > .r > td:first-child {
-    grid-column: 1/-1;
-  }
-  .main > tbody > .r > td:not(:first-child)::before {
-    content: attr(data-l);
-    display: block;
-    color: var(--soft);
-    font-size: 13px;
-  }
-  .own .main > tbody > .r {
-    row-gap: 4px;
-  }
-  .own .main > tbody > .r > td:not(:first-child)::before {
-    padding-inline: 8px;
-    color: inherit;
-  }
-  .main > tbody > .r > .x {
-    visibility: hidden;
-  }
-  .main > tbody > .det,
-  .main > tbody > .det > td {
-    display: block;
-  }
-}
 @media (max-width: 880px) {
-  .main > tbody > .r {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .main > tbody > .r > .x {
-    display: none;
-  }
   #jobs-table .f {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -561,6 +641,21 @@ td {
   }
 }
 @media (max-width: 480px) {
+  .det {
+    padding: 10px 6px;
+  }
+  .det table td,
+  .det table th {
+    padding-inline: 4px;
+  }
+  nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  #job-set span {
+    padding-inline: 10px;
+    font-size: 18px;
+  }
   .fi {
     grid-template-columns: 28px minmax(0, 1fr) 80px 104px;
     gap: 6px;
