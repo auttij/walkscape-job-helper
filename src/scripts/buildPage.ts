@@ -3,10 +3,11 @@
 // Puts the data from npm run build:data into the page, by default from
 // out/data.json to out/job-helper.html. It does not use the tools API. The
 // page holds game data and icons: never commit it.
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { PageData } from "../data/pageData.js";
 import { renderPage } from "../data/renderPage.js";
+import { writeFileAtomic } from "../writeFileAtomic.js";
 
 const dataFile = path.resolve(process.argv[2] ?? "out/data.json");
 const pageFile = path.resolve(process.argv[3] ?? "out/job-helper.html");
@@ -26,8 +27,5 @@ const readData = async (): Promise<PageData> => {
 const data = await readData();
 const shell = await readFile(new URL("../page/shell.html", import.meta.url), "utf8");
 
-// Written next to the target and renamed, so that a crash leaves no half file.
-await mkdir(path.dirname(pageFile), { recursive: true });
-await writeFile(`${pageFile}.tmp`, renderPage(shell, data));
-await rename(`${pageFile}.tmp`, pageFile);
+await writeFileAtomic(pageFile, renderPage(shell, data));
 console.log(`Page written to ${pageFile} (game data version ${data.version}).`);
