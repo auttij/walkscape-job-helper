@@ -24,6 +24,23 @@ const envSchema = contractCheckEnvSchema.extend({
     .default("info"),
 });
 
+const serverEnvSchema = envSchema.extend({
+  DATA_DIR: z.string().trim().min(1).default("data"),
+  HOST: z.string().trim().min(1).default("127.0.0.1"),
+  PORT: z.coerce
+    .number({ error: "PORT must be a number" })
+    .int("PORT must be a whole number")
+    .min(1, "PORT must be 1 to 65535")
+    .max(65535, "PORT must be 1 to 65535")
+    .default(8080),
+  SYNC_INTERVAL_SECONDS: z.coerce
+    .number({ error: "SYNC_INTERVAL_SECONDS must be a number" })
+    .int("SYNC_INTERVAL_SECONDS must be a whole number")
+    .min(10, "SYNC_INTERVAL_SECONDS must be 10 to 86400")
+    .max(86400, "SYNC_INTERVAL_SECONDS must be 10 to 86400")
+    .default(600),
+});
+
 export interface ContractCheckConfig {
   /** Without a trailing slash. */
   toolsApiUrl: string;
@@ -37,6 +54,14 @@ export interface Config extends ContractCheckConfig {
   /** Calls per minute of a build. Keep it under the key's rate limit. */
   toolsApiRequestsPerMinute: number;
   logLevel: (typeof LOG_LEVELS)[number];
+}
+
+export interface ServerConfig extends Config {
+  /** Folder of the saved page. */
+  dataDir: string;
+  host: string;
+  port: number;
+  syncIntervalSeconds: number;
 }
 
 type Env = Record<string, string | undefined>;
@@ -59,14 +84,25 @@ const parseEnv = <T>(schema: z.ZodType<T>, env: Env): T => {
 
 const withoutSlash = (url: string): string => url.replace(/\/+$/, "");
 
+const toConfig = (e: z.infer<typeof envSchema>): Config => ({
+  toolsApiUrl: withoutSlash(e.TOOLS_API_URL),
+  toolsApiKey: e.TOOLS_API_KEY,
+  toolsApiRequestsPerMinute: e.TOOLS_API_REQUESTS_PER_MINUTE,
+  logLevel: e.LOG_LEVEL,
+});
+
 /** What a build needs. Throws a ConfigError that names every bad variable. */
-export const loadConfig = (env: Env): Config => {
-  const e = parseEnv(envSchema, env);
+export const loadConfig = (env: Env): Config => toConfig(parseEnv(envSchema, env));
+
+/** What `npm run serve` needs. Throws a ConfigError like loadConfig. */
+export const loadServerConfig = (env: Env): ServerConfig => {
+  const e = parseEnv(serverEnvSchema, env);
   return {
-    toolsApiUrl: withoutSlash(e.TOOLS_API_URL),
-    toolsApiKey: e.TOOLS_API_KEY,
-    toolsApiRequestsPerMinute: e.TOOLS_API_REQUESTS_PER_MINUTE,
-    logLevel: e.LOG_LEVEL,
+    ...toConfig(e),
+    dataDir: e.DATA_DIR,
+    host: e.HOST,
+    port: e.PORT,
+    syncIntervalSeconds: e.SYNC_INTERVAL_SECONDS,
   };
 };
 

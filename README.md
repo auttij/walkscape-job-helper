@@ -36,6 +36,18 @@ If the API has no jobs (503), or only jobs of a week that has ended, the data is
 
 Open the file in a browser. It has all data, icons, styles and code inside, and it works without a network. It holds game data, so do not commit it.
 
+## Run the server
+
+`npm run serve` serves the same page at `http://127.0.0.1:8080` and keeps it up to date. It uses the same `.env` as `build:data`. The other settings are in `.env_template`.
+
+At the start and every 10 minutes (`SYNC_INTERVAL_SECONDS`), the server asks the tools API for its version and for this week's jobs. If the version is new, it builds the data and the page again. If only the jobs are new, it updates only the jobs.
+
+The last good page is in `DATA_DIR/served.json`. If the API is down or a build fails, the server keeps this page, also after a restart. It then waits longer between tries, up to 1 hour.
+
+`/health` returns 503 until the first page is ready. After that it returns 200 with the data version and its age in seconds.
+
+If you change what `PageData` holds, increase `PAGE_FORMAT_VERSION` in `src/sync/PageSync.ts`. The server then builds the data again after an update.
+
 ## Development
 
 Run `npm ci` first.
