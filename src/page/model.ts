@@ -173,6 +173,10 @@ export const makeModel = (data: PageData): PageModel => {
   };
 };
 
+/** Crafted gear and loot gear. */
+export const isGear = ({ quality, offers }: ItemView): boolean =>
+  quality !== null || offers.some((offer) => offer.quality !== null);
+
 /** False from the end of the week: a saved page can be opened much later. */
 export const isWeekCurrent = (week: WeekView | null, now: Date): week is WeekView =>
   week !== null && now.getTime() < Date.parse(week.endsAt);

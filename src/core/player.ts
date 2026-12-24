@@ -85,6 +85,22 @@ export const isUnlocked = (
   level: number,
 ): boolean => level >= difficulty.requiredLevel;
 
+/**
+ * The items that the player can give away. One of the best owned quality of
+ * each gear item is left out, because the player wants to use it.
+ * @param gear export ids of crafted and loot gear, without a version
+ */
+export const spareItems = (owned: Owned, gear: Iterable<string>): Owned => {
+  const spare = new Map(owned);
+  for (const id of gear) {
+    // Loot gear has one fixed quality, and no version in its id.
+    const versions = [...QUALITIES.map((quality) => versionId(id, { quality, fine: false })).reverse(), id];
+    const best = versions.find((version) => (owned.get(version) ?? 0) > 0);
+    if (best !== undefined) spare.set(best, owned.get(best)! - 1);
+  }
+  return spare;
+};
+
 export type FineFilter = "all" | "none" | "only";
 
 export const filterFine = <Item extends Offer>(offers: Item[], filter: FineFilter): Item[] =>

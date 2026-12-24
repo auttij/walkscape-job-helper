@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test as base, type Page } from "@playwright/test";
+import { exportId } from "../src/core/index.js";
 import { renderPage } from "../src/data/renderPage.js";
 import { makePageData } from "../src/testing/pageData.js";
 
@@ -160,6 +161,19 @@ test("changes the number for plenty", async ({ page }) => {
   await page.getByLabel("Plenty, times").fill("2");
   await expect(status).toHaveText("Plenty");
   await expectSameAfterReload(page);
+});
+
+test("keeps the last one of the best gear", async ({ page }) => {
+  const lamp = exportId(makePageData().items.find(({ id }) => id === "lamp")!.name);
+  await importExport(page, { bank: { star_hat: 2, [`${lamp}_common`]: 2, [`${lamp}_rare`]: 1 } });
+  // The easiest job asks for 2 star hats.
+  await expect(item(page, "Star hat")).toContainText("You have 2. Need more");
+  await item(page, "Star hat").getByRole("button").click();
+  await expect(page.locator(".det")).toContainText("1 more needed");
+  await expect(item(page, "Lamp")).toContainText("You have 2 normal, 1 great. Some jobs");
+
+  await importExport(page, { bank: { star_hat: 3 } });
+  await expect(item(page, "Star hat")).toContainText("You have 3. Some jobs");
 });
 
 test("removes the player's data", async ({ page }) => {

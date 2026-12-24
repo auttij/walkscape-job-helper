@@ -7,6 +7,8 @@ export const STATUSES: readonly Status[] = ["needMore", "someJobs", "barelyEnoug
 /** What the player has, and the number of times that counts as plenty. */
 export interface Comparison {
   owned: Owned;
+  /** `owned` without the gear that the player keeps. Jobs can use only these. */
+  spare: Owned;
   plenty: number;
 }
 
@@ -28,5 +30,5 @@ export const statusTexts = (plenty: number): StatusText[] => [
 ];
 
 /** Index in `STATUSES`. There must be at least one offer. */
-export const statusIndex = ({ owned, plenty }: Comparison, id: string, offers: Offer[]): number =>
-  STATUSES.indexOf(itemStatus(owned, id, offers, plenty)!);
+export const statusIndex = ({ spare, plenty }: Comparison, id: string, offers: Offer[]): number =>
+  STATUSES.indexOf(itemStatus(spare, id, offers, plenty)!);

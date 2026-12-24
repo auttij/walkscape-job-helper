@@ -103,9 +103,9 @@ const sourceLines = (item: ItemView): HTMLElement[] => {
 };
 
 const possibleCell = (item: ItemView, offer: OfferView, comparison: Comparison): HTMLElement => {
-  const { owned } = comparison;
-  const times = timesPossible(owned, item.exportId, offer);
-  const missing = offer.amount - (owned.get(versionId(item.exportId, offer)) ?? 0);
+  const { spare } = comparison;
+  const times = timesPossible(spare, item.exportId, offer);
+  const missing = offer.amount - (spare.get(versionId(item.exportId, offer)) ?? 0);
   const text = times ? `${formatNumber(times)} ${times === 1 ? "time" : "times"}` : `${formatNumber(missing)} more needed`;
   return h("td", { class: `k${statusIndex(comparison, item.exportId, [offer])}` }, h("span", { class: "st" }, text));
 };

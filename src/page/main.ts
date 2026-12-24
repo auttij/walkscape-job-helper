@@ -1,4 +1,4 @@
-import { DIFFICULTY_NAMES, filterFine, itemVersionIds, readExport } from "../core/index.js";
+import { DIFFICULTY_NAMES, filterFine, itemVersionIds, readExport, spareItems } from "../core/index.js";
 import type { FineFilter } from "../core/index.js";
 import type { PageData } from "../data/pageData.js";
 import { byId, h } from "./dom.js";
@@ -7,7 +7,7 @@ import { groupRows } from "./groups.js";
 import { itemList, statusMark } from "./itemTable.js";
 import type { AmountColumn, ItemRow } from "./itemTable.js";
 import { makeJobsPanel } from "./jobsPanel.js";
-import { isJobShown, isWeekCurrent, makeModel } from "./model.js";
+import { isGear, isJobShown, isWeekCurrent, makeModel } from "./model.js";
 import * as saved from "./saved.js";
 import { STATUSES, statusIndex, statusTexts } from "./status.js";
 import type { Comparison } from "./status.js";
@@ -22,6 +22,7 @@ const getStore = (): saved.Store | null => {
 };
 
 const model = makeModel(JSON.parse(byId("data", HTMLElement).textContent) as PageData);
+const gearIds = model.items.filter(isGear).map(({ exportId }) => exportId);
 const store = getStore();
 const filters = saved.loadFilters(store);
 const selection = saved.loadSelection(store);
@@ -118,7 +119,7 @@ const drawJobSet = () => {
 };
 
 function draw(): void {
-  const comparison = owned && { owned, plenty: filters.plenty };
+  const comparison = owned && { owned, spare: spareItems(owned, gearIds), plenty: filters.plenty };
   layout.value = filters.layout ?? (narrow.matches ? "compact" : "split");
   const items = drawJobSet();
   jobsPanel.update();

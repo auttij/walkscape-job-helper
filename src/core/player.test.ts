@@ -9,6 +9,7 @@ import {
   itemVersionIds,
   ownedVersions,
   readExport,
+  spareItems,
   timesPossible,
 } from "./player.js";
 
@@ -132,6 +133,39 @@ describe("timesPossible", () => {
     ]);
     // 1 job with rare, 1 with epic and 2 with legendary.
     expect(timesPossible(owned, "hat", crafted)).toBe(4);
+  });
+});
+
+describe("spareItems", () => {
+  const spare = (items: Record<string, number>) =>
+    Object.fromEntries(spareItems(new Map(Object.entries(items)), ["hat", "star_hat"]));
+
+  it("keeps one of the best quality, and all of the lower ones are spare", () => {
+    expect(spare({ hat_common: 1, hat_rare: 1, hat_legendary: 1 })).toEqual({
+      hat_common: 1,
+      hat_rare: 1,
+      hat_legendary: 0,
+    });
+    expect(spare({ hat_rare: 3 })).toEqual({ hat_rare: 2 });
+  });
+
+  it("keeps an ethereal item, which no job asks for", () => {
+    expect(spare({ hat_legendary: 1, hat_ethereal: 1 })).toEqual({ hat_legendary: 1, hat_ethereal: 0 });
+  });
+
+  it("keeps one of loot gear", () => {
+    expect(spare({ star_hat: 2 })).toEqual({ star_hat: 1 });
+  });
+
+  it("does not change other items or the given map", () => {
+    const owned = new Map([["pebble", 1], ["hat_rare", 1]]);
+    expect(spareItems(owned, ["hat"]).get("pebble")).toBe(1);
+    expect(owned.get("hat_rare")).toBe(1);
+  });
+
+  it("does not use the last best item for a job", () => {
+    const owned = new Map([["hat_epic", 2], ["hat_legendary", 1]]);
+    expect(timesPossible(spareItems(owned, ["hat"]), "hat", crafted)).toBe(1);
   });
 });
 

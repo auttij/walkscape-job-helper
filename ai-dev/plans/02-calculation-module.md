@@ -30,6 +30,7 @@ In the prototype, the rules are mixed with file reading (`build.js`, `sources.js
 
 - Export ids are the name in lower case, with spaces and `-` as `_` and without `()'"`, plus a suffix: `_common` to `_ethereal` for crafted items, `_fine` for fine items.
 - Bank and inventory count. Equipped gear does not.
+- One of the best owned quality of each crafted or loot gear item is kept for the player and does not count for jobs. Lower qualities all count. The page still shows the full owned amounts.
 - "How many times" compares the owned amount with the amount of each job that is switched on. The results are: Need more (not enough for any job), Some jobs (enough for some, not all), Barely enough (every job, but fewer than N times) and Plenty (every job N times or more). N is 5 by default. An item that no switched-on job asks for has no result.
 - Faction level = the number of breakpoints that the reputation has reached.
 - Fine items are shown and counted only where a job asks for them, and follow the fine filter.
