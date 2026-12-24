@@ -1,5 +1,7 @@
 # 06: Sync loop
 
+**Status:** Done (2026-12-23)
+
 ## Context
 
 A hosted page must follow game updates without a new deploy. walkscape-map already does this (its ticket 08 and `apps/server/src/sync/`). This service is smaller: one page, no tiles and no separate icons.
