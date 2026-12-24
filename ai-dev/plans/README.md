@@ -18,7 +18,7 @@ The first version was a prototype: a script that read the game data files direct
 
 | # | Ticket | Effort | Depends on | Status |
 |---|---|---|---|---|
-| 06 | [Sync loop](06-sync-loop.md) | Medium | 05 | Open |
+| 06 | [Sync loop](06-sync-loop.md) | Medium | 05 | Done (2026-12-23) |
 | 07 | [Docker and deploy](07-docker-and-deploy.md) | Small | 06 | Blocked: Hetzner server cleanup, Komodo is down (2026-12-23) |
 
 Tools-server tickets 13 (`/job_boards`) and 14 (`/rewards`) are in `walkscape-tools-server/ai-dev/plans/`. Both are done (2026-12-23), on its `dev` branch.

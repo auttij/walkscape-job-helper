@@ -6,7 +6,6 @@
 //
 // It also compares the calculated amounts with this week's live jobs. With
 // --strict, a job that differs stops the command and no file is written.
-import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { ConfigError, loadConfig, type Config } from "../config.js";
@@ -14,30 +13,20 @@ import { ApiShapeError } from "../data/apiRows.js";
 import { buildPageData, DataBuildError } from "../data/buildPageData.js";
 import { createLogger } from "../logger.js";
 import { ToolsApiError } from "../source/GameDataSource.js";
-import { PacedGameDataSource } from "../source/PacedGameDataSource.js";
-import { ToolsApiClient } from "../source/ToolsApiClient.js";
-
-const CONCURRENCY = 4;
+import { createSource } from "../source/createSource.js";
+import { writeFileAtomic } from "../writeFileAtomic.js";
 
 /** With --strict: live jobs differ from the calculated amounts. */
 class JobMismatchError extends Error {}
 
 const build = async (config: Config, file: string, strict: boolean): Promise<void> => {
-  const { toolsApiUrl: baseUrl, toolsApiKey: apiKey, toolsApiRequestsPerMinute: requestsPerMinute } = config;
   const logger = createLogger(config.logLevel);
-  const source = new PacedGameDataSource(new ToolsApiClient({ baseUrl, apiKey, logger }), {
-    concurrency: CONCURRENCY,
-    requestsPerMinute,
-  });
-  const data = await buildPageData(source, logger);
+  const data = await buildPageData(createSource(config, logger), logger);
   if (strict && data.jobCheck?.mismatches) {
     throw new JobMismatchError(`Live jobs that differ: ${data.jobCheck.mismatches}. No file is written (--strict).`);
   }
 
-  // Written next to the target and renamed, so that a crash leaves no half file.
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(`${file}.tmp`, JSON.stringify(data));
-  await rename(`${file}.tmp`, file);
+  await writeFileAtomic(file, JSON.stringify(data));
   logger.info({ version: data.version, boards: data.boards.length, items: data.items.length, file }, "data written");
 };
 

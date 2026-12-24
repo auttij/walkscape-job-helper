@@ -12,6 +12,7 @@
     "test:e2e": "npm run build && playwright test",
     "build:data": "npm run build && node --env-file-if-exists=.env dist/scripts/buildData.js",
     "build:page": "npm run build && node dist/scripts/buildPage.js",
+    "serve": "npm run build && node --env-file-if-exists=.env dist/scripts/serve.js",
     "contract:check": "npm run build && node --env-file-if-exists=.env dist/scripts/contractCheck.js"
   },
   "devDependencies": {

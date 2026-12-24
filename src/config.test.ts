@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ConfigError, loadConfig, loadContractCheckConfig } from "./config.js";
+import { ConfigError, loadConfig, loadContractCheckConfig, loadServerConfig } from "./config.js";
 
 // Made-up values only.
 const valid = { TOOLS_API_URL: "https://tools.example.test/", TOOLS_API_KEY: "test-key-not-real" };
@@ -41,6 +41,23 @@ describe("loadConfig", () => {
     expect(problems({ ...valid, TOOLS_API_URL: "secret-by-mistake" })).toEqual([
       "TOOLS_API_URL must be an http or https URL",
     ]);
+  });
+});
+
+describe("loadServerConfig", () => {
+  it("fills the defaults", () => {
+    expect(loadServerConfig(valid)).toEqual({
+      ...loadConfig(valid),
+      dataDir: "data",
+      host: "127.0.0.1",
+      port: 8080,
+      syncIntervalSeconds: 600,
+    });
+  });
+
+  it("names every bad variable", () => {
+    const bad = () => loadServerConfig({ ...valid, TOOLS_API_KEY: "", PORT: "70000", SYNC_INTERVAL_SECONDS: "1" });
+    expect(bad).toThrow(/TOOLS_API_KEY is missing[^]*PORT must be 1 to 65535[^]*SYNC_INTERVAL_SECONDS must be 10 to 86400/);
   });
 });
 
