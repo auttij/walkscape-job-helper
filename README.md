@@ -2,7 +2,7 @@
 
 This tool makes one HTML page that shows which items the WalkScape job boards can ask for, in which amounts and qualities. You can paste your in-game export into the page to compare the jobs with your own items. The export stays in your browser.
 
-The tool is in development. The plan is in [ai-dev/plans/README.md](ai-dev/plans/README.md).
+The tool is in development. The tickets are [GitHub issues](https://github.com/auttij/walkscape-job-helper/issues?q=is%3Aissue+label%3Aticket) with the label `ticket`.
 
 ## Game data is IP
 
