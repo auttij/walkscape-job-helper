@@ -6,7 +6,7 @@
 
 The prototype reads the private game files. This ticket reads the same data from walkscape-tools-server, so that the tool needs only an API address and a key.
 
-The hosted API is not a safe assumption while the Hetzner server is cleaned up (2026-12-23). The tool must also work with the API running on the laptop (`npm run serve` in walkscape-tools-server, port 3000).
+The tool must also work with the API running on the laptop (`npm run serve` in walkscape-tools-server, port 3000).
 
 ## Depends on
 

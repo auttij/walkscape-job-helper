@@ -4,14 +4,14 @@
 
 ## Context
 
-On 2026-12-23 the shared Hetzner server is being cleaned after a crypto miner was found there. Not all services are up again, and Komodo, which deploys the other WalkScape tools, is down. The Dockerfile can be made and tested locally before that, but the deploy must wait.
+The tool is not hosted yet. The Dockerfile can be made and tested locally, but the deploy must be agreed with the server's admins, who do it.
 
-The setup before the cleanup is described in `ai-dev/infrastructure.md` of walkscape-tools-server and walkscape-map. Parts of it can change, so check it again and do not copy it as it is.
+The setup of the other tools is described in `ai-dev/infrastructure.md` of walkscape-tools-server and walkscape-map. Parts of it can be out of date, so check it again and do not copy it as it is.
 
 ## Depends on
 
 - 06 (required).
-- The server cleanup is done, and the way to deploy is known again.
+- The way to deploy is agreed with the server's admins.
 
 ## Tasks
 
@@ -19,7 +19,7 @@ The setup before the cleanup is described in `ai-dev/infrastructure.md` of walks
 2. Dockerfile: multi-stage, runs as a non-root user, `HEALTHCHECK` on `/health`, no game data and no secrets in the image.
 3. `docker-compose.yaml`: a named volume for the data, no published port, and the settings from the deploy tool.
 4. A workflow that builds the image and pushes it to GHCR after the checks pass. The repo is under `auttij`, so check that the server can pull the image.
-5. Make a new API key for this service after the cleanup, with its own rate limit. Do not reuse a key that was on the server before. Store the key in 1Password and in the deploy tool.
+5. Make a new API key for this service, with its own rate limit. Do not reuse the key of another tool. Store the key in 1Password and in the deploy tool.
 6. Choose the address, and decide if the page is public or behind a login.
 7. Write `ai-dev/infrastructure.md` for this repo.
 8. Test the container locally, then deploy to production from `main`.

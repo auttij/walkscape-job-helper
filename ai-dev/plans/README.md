@@ -19,13 +19,13 @@ The first version was a prototype: a script that read the game data files direct
 | # | Ticket | Effort | Depends on | Status |
 |---|---|---|---|---|
 | 06 | [Sync loop](06-sync-loop.md) | Medium | 05 | Done (2026-12-23) |
-| 07 | [Docker and deploy](07-docker-and-deploy.md) | Small | 06 | Blocked: Hetzner server cleanup, Komodo is down (2026-12-23) |
+| 07 | [Docker and deploy](07-docker-and-deploy.md) | Small | 06 | Blocked: the deploy is not agreed yet |
 
 Tools-server tickets 13 (`/job_boards`) and 14 (`/rewards`) are in `walkscape-tools-server/ai-dev/plans/`. Both are done (2026-12-23), on its `dev` branch.
 
 ## Decisions
 
-- **Repo:** `auttij/walkscape-job-helper`, private to start with. The local folder is `job-helper`.
+- **Repo:** `auttij/walkscape-job-helper`. The code is public, but the tool is not hosted or shared yet. The local folder is `job-helper`.
 - **Script first.** The standalone page is useful without a server. The hosted service runs the same build and serves the same page, so nothing is built twice.
 - **Plain TypeScript, no UI framework.** The page is small.
 - **No database.** The player's items, reputation and filters stay in the browser.
